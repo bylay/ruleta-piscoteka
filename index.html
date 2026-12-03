@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>La Piscoteka Oficial — Ruleta en Vivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Oswald:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-obsidian: #040b08;
+      --bg-panel: #091811;
+      --bg-card: #0e2319;
+      --gold-main: #d4af37;
+      --gold-light: #fae38c;
+      --gold-dark: #856314;
+      --ivory: #f7f3e8;
+      --crimson: #991b1b;
+      --crimson-bright: #ef4444;
+      --emerald-win: #16a34a;
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --font-display: 'Oswald', sans-serif;
+      --font-serif: 'Cinzel', serif;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.13) 0%, transparent 55%),
+        radial-gradient(circle at 12% 88%, rgba(16, 62, 42, 0.45) 0%, transparent 52%),
+        radial-gradient(circle at 88% 75%, rgba(133, 99, 20, 0.14) 0%, transparent 45%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.03;
+      z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    body.mode-obs {
+      background: transparent !important;
+      overflow: hidden;
+      width: 1920px;
+      height: 1080px;
+    }
+    body.mode-obs::before {
+      display: none;
+    }
+
+    /* --- SELECTOR DE VISTA INICIAL --- */
+    .launcher {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .launcher-logo {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      border-radius: 50%;
+      padding: 8px;
+      background: radial-gradient(circle, #102a1e 0%, #050d09 100%);
+      border: 2px solid var(--gold-main);
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.25);
+      margin-bottom: 16px;
+    }
+
+    .brand-kicker {
+      font-family: var(--font-display);
+      letter-spacing: 4px;
+      font-size: 13px;
+      color: var(--gold-main);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 6vw, 54px);
+      font-weight: 900;
+      background: linear-gradient(180deg, #fff6d1 0%, var(--gold-main) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+    }
+
+    .brand-sub {
+      color: #a8b8b0;
+      max-width: 480px;
+      font-size: 15px;
+      line-height: 1.5;
+      margin-bottom: 34px;
+    }
+
+    .launcher-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      width: 100%;
+      max-width: 820px;
+    }
+
+    .launch-card {
+      background: linear-gradient(180deg, rgba(16, 38, 28, 0.92) 0%, rgba(8, 20, 14, 0.96) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 28px 22px;
+      text-decoration: none;
+      color: var(--ivory);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .launch-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold-light);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), 0 0 24px rgba(212, 175, 55, 0.18);
+    }
+
+    .launch-tag {
+      font-family: var(--font-display);
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: #050d09;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-main));
+      padding: 3px 11px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .launch-card h3 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .launch-card p {
+      font-size: 13px;
+      color: #9cb0a6;
+      line-height: 1.4;
+    }
+
+    /* --- CABECERA COMPARTIDA --- */
+    .studio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      background: rgba(7, 18, 13, 0.92);
+      border-bottom: 1px solid var(--border-gold);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .studio-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-brand-img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      border-radius: 50%;
+      border: 1px solid var(--gold-main);
+      background: #06120c;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation: pulseLive 1.5s infinite;
+    }
+
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .studio-logo span {
+      font-family: var(--font-serif);
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 1.5px;
+      color: var(--gold-light);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .audio-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 36, 26, 0.92);
+      border: 1px solid var(--border-gold);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .audio-toggle {
+      background: none;
+      border: none;
+      color: var(--gold-light);
+      font-family: var(--font-display);
+      font-size: 12px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .audio-slider {
+      width: 68px;
+      accent-color: var(--gold-main);
+      cursor: pointer;
+    }
+
+    .sync-pill {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+    }
+
+    /* --- CONTENEDOR DE RULETA --- */
+    .wheel-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .turn-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(90deg, rgba(8, 22, 16, 0.96), rgba(20, 48, 35, 0.96), rgba(8, 22, 16, 0.96));
+      border: 1px solid var(--gold-main);
+      padding: 8px 24px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(250, 227, 140, 0.25);
+    }
+
+    .turn-label {
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 2.2px;
+      color: var(--gold-main);
+      text-transform: uppercase;
+    }
+
+    .turn-player {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+
+    .turn-handle {
+      font-size: 13px;
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      filter: drop-shadow(0 20px 42px rgba(0, 0, 0, 0.88));
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      height: auto !important;
+    }
+
+    /* --- TARJETA DE RESULTADO BROADCAST --- */
+    .result-overlay {
+      width: 100%;
+      max-width: 540px;
+      margin-top: 18px;
+      background: linear-gradient(165deg, rgba(15, 38, 27, 0.98) 0%, rgba(5, 14, 10, 0.99) 100%);
+      border: 2px solid var(--gold-main);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.88), 0 0 32px rgba(212, 175, 55, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transform: translateY(14px) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .result-overlay.visible {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .result-overlay.type-hot {
+      border-color: var(--crimson-bright);
+      background: linear-gradient(165deg, rgba(42, 11, 14, 0.98) 0%, rgba(14, 5, 7, 0.99) 100%);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.9), 0 0 38px rgba(239, 68, 68, 0.32);
+    }
+
+    .result-overlay.type-save {
+      border-color: #22c55e;
+      background: linear-gradient(165deg, rgba(11, 40, 24, 0.98) 0%, rgba(5, 16, 10, 0.99) 100%);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.9), 0 0 38px rgba(34, 197, 94, 0.28);
+    }
+
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.08));
+      border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+    }
+
+    .result-overlay.type-hot .result-head {
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.28), rgba(153, 27, 27, 0.14));
+      border-bottom-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .result-overlay.type-save .result-head {
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.25), rgba(21, 128, 61, 0.12));
+      border-bottom-color: rgba(34, 197, 94, 0.38);
+    }
+
+    .result-category {
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .result-overlay.type-hot .result-category { color: #fca5a5; }
+    .result-overlay.type-save .result-category { color: #86efac; }
+
+    .result-who {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      color: #f8fafc;
+    }
+
+    .result-body {
+      padding: 22px 24px;
+      text-align: center;
+    }
+
+    .result-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #ffffff;
+      margin-bottom: 8px;
+      line-height: 1.1;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .result-prompt {
+      font-size: 17px;
+      line-height: 1.52;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .result-author {
+      margin-top: 12px;
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+
+    /* --- VISTA PANEL DE CONTROL (PC) --- */
+    .control-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .control-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-box {
+      background: linear-gradient(180deg, rgba(12, 30, 21, 0.95) 0%, rgba(8, 20, 14, 0.98) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .box-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      justify-content: center;
+    }
+
+    .btn {
+      font-family: var(--font-display);
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 7px;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-card);
+      color: var(--ivory);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--gold-light);
+      background: #143023;
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-main) 100%);
+      color: #050d09;
+      border: none;
+      font-size: 17px;
+      padding: 13px 28px;
+      box-shadow: 0 6px 22px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fff2b2 0%, var(--gold-light) 100%);
+      box-shadow: 0 8px 26px rgba(212, 175, 55, 0.45);
+    }
+
+    .btn-danger {
+      background: rgba(153, 27, 27, 0.25);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(153, 27, 27, 0.4);
+      border-color: #fca5a5;
+    }
+
+    .player-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stack-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .input-dark, .select-dark {
+      background: #050e0a;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--ivory);
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+
+    .input-dark:focus, .select-dark:focus {
+      border-color: var(--gold-light);
+    }
+
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 270px;
+      overflow-y: auto;
+    }
+
+    .roster-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: #06110c;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .roster-item:hover {
+      border-color: rgba(212, 175, 55, 0.4);
+    }
+
+    .roster-item.active {
+      border-color: var(--gold-main);
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.16), rgba(212, 175, 55, 0.05));
+    }
+
+    .roster-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .roster-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+    }
+
+    .roster-handle {
+      font-size: 12px;
+      color: var(--gold-main);
+    }
+
+    .roster-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .mini-btn {
+      background: #10261c;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--ivory);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--gold-light);
+    }
+
+    .comodin-badge {
+      background: rgba(22, 163, 74, 0.25);
+      border: 1px solid #22c55e;
+      color: #86efac;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #06110c;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 7px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+
+    .divider-line {
+      height: 1px;
+      background: rgba(212, 175, 55, 0.2);
+      margin: 18px 0;
+    }
+
+    .custom-cards-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 165px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+
+    .custom-card-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #06110c;
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .custom-card-meta {
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--gold-light);
+      text-transform: uppercase;
+    }
+
+    /* --- VISTA CELULAR / MESA --- */
+    .mesa-layout {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .mesa-card-box {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(12, 30, 21, 0.95) 0%, rgba(8, 20, 14, 0.98) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .comodines-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .toast-msg {
+      font-size: 12px;
+      color: #86efac;
+      font-weight: 700;
+      min-height: 18px;
+      text-align: center;
+    }
+
+    /* --- VISTA OBS (1920x1080) --- */
+    .obs-stage {
+      width: 1920px;
+      height: 1080px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-left: 70px;
+      gap: 48px;
+    }
+
+    .obs-stage .canvas-wrap {
+      width: auto;
+    }
+
+    .obs-stage .result-overlay {
+      margin-top: 0;
+      max-width: 560px;
+    }
+
+    .obs-stage .result-title {
+      font-size: 38px;
+    }
+
+    .obs-stage .result-prompt {
+      font-size: 22px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. PANTALLA DE INICIO -->
+  <div id="viewLauncher" class="launcher hidden">
+    <img src="piscoteka.png" alt="La Piscoteka" class="launcher-logo" onerror="this.style.display='none'" />
+    <div class="brand-kicker">TRANSMISIÓN EN VIVO • KICK</div>
+    <h1 class="brand-title">LA PISCOTEKA</h1>
+    <p class="brand-sub">Selecciona qué pantalla vas a abrir en este dispositivo. Todos los dispositivos se sincronizan en tiempo real.</p>
+    <div class="launcher-grid">
+      <a href="?view=control" class="launch-card">
+        <span class="launch-tag">PRODUCCIÓN PC</span>
+        <h3>Panel de Control</h3>
+        <p>Gira la ruleta, cambia turnos, administra comodines y edita los integrantes en mesa.</p>
+      </a>
+      <a href="?view=mesa" class="launch-card">
+        <span class="launch-tag">CELULARES / MURCI</span>
+        <h3>Vista Panelistas</h3>
+        <p>Sigue el giro en vivo, lee los retos o confesiones y agrega nuevas cartas desde la mesa.</p>
+      </a>
+      <a href="?view=obs" class="launch-card">
+        <span class="launch-tag">1920 × 1080</span>
+        <h3>Capa OBS Studio</h3>
+        <p>Fondo 100% transparente listo para agregar como Fuente de Navegador en el directo.</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- CABECERA PARA CONTROL Y MESA -->
+  <header id="studioHeader" class="studio-header hidden">
+    <div class="studio-logo">
+      <img src="piscoteka.png" alt="Logo" class="header-brand-img" onerror="this.style.display='none'" />
+      <div class="live-dot"></div>
+      <span>LA PISCOTEKA</span>
+    </div>
+    <div class="header-right">
+      <div class="audio-bar">
+        <button type="button" class="audio-toggle" id="btnMuteAudio">SONIDO ON</button>
+        <input type="range" class="audio-slider" id="volumeSlider" min="0" max="100" value="35" title="Volumen de la ruleta" />
+      </div>
+      <div class="sync-pill" id="syncStatus">SALA LOCAL ACTIVA</div>
+    </div>
+  </header>
+
+  <!-- 2. VISTA PANEL DE CONTROL (PC) -->
+  <main id="viewControl" class="control-layout hidden">
+    <section class="panel-box wheel-stage">
+      <div class="turn-banner">
+        <span class="turn-label">TURNO ACTUAL</span>
+        <span class="turn-player" id="ctrlPlayerName">Murci</span>
+        <span class="turn-handle" id="ctrlPlayerHandle">@murci.animador</span>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="wheelCanvasCtrl" data-size="450"></canvas>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-gold" id="btnSpin">Girar Ruleta</button>
+        <button class="btn" id="btnNextTurn">Siguiente Turno</button>
+        <button class="btn" id="btnRerollPrompt">Otra Carta</button>
+        <button class="btn btn-danger" id="btnClearResult">Ocultar Tarjeta</button>
+      </div>
+
+      <div id="resultCardCtrl" class="result-overlay">
+        <div class="result-head">
+          <span class="result-category" id="resCatCtrl">CASTIGO</span>
+          <span class="result-who" id="resWhoCtrl">Murci</span>
+        </div>
+        <div class="result-body">
+          <div class="result-title" id="resTitleCtrl">TOMA 2</div>
+          <div class="result-prompt" id="resPromptCtrl">Dos tragos largos sin arrugar.</div>
+          <div class="result-author hidden" id="resAuthorCtrl"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-box">
+      <div class="box-title">
+        <span>Integrantes en Mesa</span>
+        <span style="font-size: 11px; color: #9cb0a6;">Clic para dar turno</span>
+      </div>
+
+      <form class="player-form" id="addPlayerForm">
+        <input type="text" id="newPlayerName" class="input-dark" placeholder="Nombre (ej. Sabi)" required />
+        <input type="text" id="newPlayerHandle" class="input-dark" placeholder="@instagram" />
+        <button type="submit" class="btn">Agregar</button>
+      </form>
+
+      <div class="roster-list" id="rosterList"></div>
+
+      <div class="toggle-row">
+        <span>Ocultar preguntas <strong>Confesión Hot</strong> en OBS (solo celular)</span>
+        <input type="checkbox" id="toggleSecretHot" style="width:18px; height:18px; accent-color: var(--gold-main);" />
+      </div>
+
+      <div class="divider-line"></div>
+
+      <div class="box-title">
+        <span>Agregar Reto, Castigo o Salvada</span>
+        <span style="font-size: 11px; color: #9cb0a6;" id="ctrlCustomCount">0 en mazo</span>
+      </div>
+
+      <div class="stack-form">
+        <div class="form-row-2">
+          <select id="ctrlCardType" class="select-dark">
+            <option value="dare">Reto en Vivo</option>
+            <option value="normal">Confesión Normal</option>
+            <option value="hot">Confesión Hot</option>
+            <option value="drink2">Castigo: Toma 2</option>
+            <option value="shot">Castigo: Al Seco / Shot</option>
+            <option value="save">Salvación: ¡Te Salvas!</option>
+            <option value="gift">Salvación: Regala Trago</option>
+            <option value="wildcard">Comodín en Persona</option>
+            <option value="all">Caos: Todos Toman</option>
+          </select>
+          <input type="text" id="ctrlCardAuthor" class="input-dark" placeholder="Quién lo propone (ej. Murci)" value="Producción" />
+        </div>
+        <input type="text" id="ctrlCardText" class="input-dark" placeholder="Escribe el reto, pregunta, trago o salvación..." />
+        <div class="form-row-2">
+          <button type="button" class="btn" id="btnCtrlAddToDeck">Guardar en el Mazo</button>
+          <button type="button" class="btn btn-gold" style="font-size: 14px; padding: 11px 16px;" id="btnCtrlPushNow">Lanzar al Aire Ahora</button>
+        </div>
+      </div>
+
+      <div class="custom-cards-feed" id="ctrlCustomList"></div>
+    </section>
+  </main>
+
+  <!-- 3. VISTA MESA / CELULARES (MURCI Y PANEL) -->
+  <main id="viewMesa" class="mesa-layout hidden">
+    <div class="turn-banner" style="margin-bottom: 0;">
+      <span class="turn-label">GIRA AHORA</span>
+      <span class="turn-player" id="mesaPlayerName">Murci</span>
+      <span class="turn-handle" id="mesaPlayerHandle">@murci.animador</span>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="wheelCanvasMesa" data-size="355"></canvas>
+    </div>
+
+    <div id="resultCardMesa" class="result-overlay" style="margin-top: 0;">
+      <div class="result-head">
+        <span class="result-category" id="resCatMesa">CASTIGO</span>
+        <span class="result-who" id="resWhoMesa">Murci</span>
+      </div>
+      <div class="result-body">
+        <div class="result-title" id="resTitleMesa">TOMA 2</div>
+        <div class="result-prompt" id="resPromptMesa">Dos tragos largos sin arrugar.</div>
+        <div class="result-author hidden" id="resAuthorMesa"></div>
+      </div>
+    </div>
+
+    <!-- MÓDULO EN VIVO PARA MURCI Y PANELISTAS -->
+    <div class="mesa-card-box">
+      <div class="box-title">
+        <span>Agregar Carta en Vivo (Murci / Mesa)</span>
+      </div>
+      <div class="stack-form">
+        <div class="form-row-2">
+          <select id="mesaCardType" class="select-dark">
+            <option value="dare">Reto en Vivo</option>
+            <option value="hot">Confesión Hot</option>
+            <option value="normal">Confesión Normal</option>
+            <option value="shot">Al Seco / Shot</option>
+            <option value="drink2">Toma 2 Tragos</option>
+            <option value="save">Salvación</option>
+            <option value="gift">Regala Trago</option>
+            <option value="wildcard">Comodín en Persona</option>
+          </select>
+          <input type="text" id="mesaCardAuthor" class="input-dark" placeholder="Tu nombre (ej. Murci)" value="Murci" />
+        </div>
+        <input type="text" id="mesaCardText" class="input-dark" placeholder="Escribe aquí un reto, salvada o castigo..." />
+        <div class="form-row-2">
+          <button type="button" class="btn" id="btnMesaAddToDeck">Sumar a la Ruleta</button>
+          <button type="button" class="btn btn-gold" style="font-size: 13px; padding: 11px 12px;" id="btnMesaPushNow">Mostrar en Vivo</button>
+        </div>
+        <div class="toast-msg" id="mesaToast"></div>
+      </div>
+    </div>
+
+    <div class="mesa-card-box">
+      <div class="box-title" style="margin-bottom: 4px;"><span>Comodines en Persona</span></div>
+      <p style="font-size: 12px; color: #9cb0a6; margin-bottom: 8px;">Cuando sale Comodín, Murci y la mesa deciden en vivo qué poder otorga.</p>
+      <div class="comodines-chips" id="mesaComodinesList"></div>
+    </div>
+  </main>
+
+  <!-- 4. VISTA OBS STUDIO (1920x1080 TRANSPARENTE) -->
+  <main id="viewObs" class="obs-stage hidden">
+    <div class="wheel-stage">
+      <div class="turn-banner">
+        <span class="turn-label">TURNO DE</span>
+        <span class="turn-player" id="obsPlayerName">Murci</span>
+        <span class="turn-handle" id="obsPlayerHandle">@murci.animador</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="wheelCanvasObs" data-size="550"></canvas>
+      </div>
+    </div>
+
+    <div id="resultCardObs" class="result-overlay">
+      <div class="result-head">
+        <span class="result-category" id="resCatObs">CASTIGO</span>
+        <span class="result-who" id="resWhoObs">Murci</span>
+      </div>
+      <div class="result-body">
+        <div class="result-title" id="resTitleObs">TOMA 2</div>
+        <div class="result-prompt" id="resPromptObs">Dos tragos largos sin arrugar.</div>
+        <div class="result-author hidden" id="resAuthorObs"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const FIREBASE_DB_URL = "https://lapiscoteka-e75ee-default-rtdb.firebaseio.com/";
+
+    const SLICES = [
+      { label: "TOMA 1",         type: "drink",    category: "CASTIGO SUAVE",       bg: "#0e291d", bgDark: "#06140e", text: "#f7f3e8" },
+      { label: "CONFESIÓN",      type: "normal",   category: "CONFESIÓN",           bg: "#c79e2c", bgDark: "#8c6b14", text: "#050d09" },
+      { label: "¡TE SALVAS!",    type: "save",     category: "SALVACIÓN",           bg: "#f5efe0", bgDark: "#cfc3a7", text: "#07140e" },
+      { label: "RETO EN VIVO",   type: "dare",     category: "RETO EN MESA",        bg: "#133a29", bgDark: "#081c13", text: "#fae38c" },
+      { label: "TOMA 2",         type: "drink2",   category: "CASTIGO DOBLE",       bg: "#0a1f16", bgDark: "#040d09", text: "#f7f3e8" },
+      { label: "CONFESIÓN HOT",  type: "hot",      category: "CONFESIÓN HOT",       bg: "#a31919", bgDark: "#5e0c0c", text: "#ffffff" },
+      { label: "REGALA TRAGO",   type: "gift",     category: "SALVACIÓN TÁCTICA",   bg: "#dfb83c", bgDark: "#9b7819", text: "#050d09" },
+      { label: "COMODÍN",        type: "wildcard", category: "COMODÍN EN PERSONA",  bg: "#166534", bgDark: "#0b361b", text: "#dcfce7" },
+      { label: "AL SECO",        type: "shot",     category: "CASTIGO EXTREMO",     bg: "#7a1212", bgDark: "#420808", text: "#fae38c" },
+      { label: "CONFESIÓN",      type: "normal",   category: "CONFESIÓN",           bg: "#c79e2c", bgDark: "#8c6b14", text: "#050d09" },
+      { label: "TODOS TOMAN",    type: "all",      category: "BRINDIS GENERAL",     bg: "#091611", bgDark: "#030806", text: "#fae38c" },
+      { label: "CONFESIÓN HOT",  type: "hot",      category: "CONFESIÓN HOT",       bg: "#a31919", bgDark: "#5e0c0c", text: "#ffffff" }
+    ];
+
+    const TYPE_META = {
+      drink:    { sliceIndex: 0,  title: "TOMA 1",        category: "CASTIGO SUAVE" },
+      normal:   { sliceIndex: 1,  title: "CONFESIÓN",     category: "CONFESIÓN" },
+      save:     { sliceIndex: 2,  title: "¡TE SALVAS!",   category: "SALVACIÓN" },
+      dare:     { sliceIndex: 3,  title: "RETO EN VIVO",  category: "RETO EN MESA" },
+      drink2:   { sliceIndex: 4,  title: "TOMA 2",        category: "CASTIGO DOBLE" },
+      hot:      { sliceIndex: 5,  title: "CONFESIÓN HOT", category: "CONFESIÓN HOT" },
+      gift:     { sliceIndex: 6,  title: "REGALA TRAGO",  category: "SALVACIÓN TÁCTICA" },
+      wildcard: { sliceIndex: 7,  title: "COMODÍN",       category: "COMODÍN EN PERSONA" },
+      shot:     { sliceIndex: 8,  title: "AL SECO",       category: "CASTIGO EXTREMO" },
+      all:      { sliceIndex: 10, title: "TODOS TOMAN",   category: "BRINDIS GENERAL" }
+    };
+
+    const DECK = {
+      drink: [
+        "Un sorbo tranquilo a tu vaso para calentar motores.",
+        "Toma 1 sorbo largo mientras miras fijo a la cámara de Kick.",
+        "Toma 1 sorbo usando la mano izquierda sin soltar el vaso.",
+        "Un sorbo rápido y elige quién hace el próximo brindis.",
+        "Toma 1 sorbo y mándale un saludo al chat en vivo."
+      ],
+      drink2: [
+        "Dos tragos seguidos sin respirar entre medio.",
+        "Toma 2 tragos largos y elige a un compañero para que te acompañe con 1.",
+        "Dos tragos al hilo; si haces cara de asco, va un tercero.",
+        "Toma 2 tragos mientras el panel cuenta hasta 5.",
+        "Dos tragos bien cargados por el bien del espectáculo."
+      ],
+      shot: [
+        "Fondo blanco o shot directo al seco. Sin excusas.",
+        "Al seco ahora mismo; si arrugas, repites en la siguiente ronda.",
+        "Shot al seco elegido por Murci y el panel.",
+        "Fondo blanco a lo que te queda en el vaso ahora mismo.",
+        "Shot al seco sin usar bebida de acompañamiento."
+      ],
+      save: [
+        "¡Zafaste limpio! No tomas ni respondes nada en esta ronda.",
+        "Inmunidad total este turno. Pasa el relevo tranquilo.",
+        "Te salvaste de milagro; descansa la garganta esta vuelta.",
+        "Pase libre en esta ronda: ni trago ni pregunta.",
+        "Salvado por la campana. Elige quién gira después de ti."
+      ],
+      gift: [
+        "Te salvas y repartes 2 tragos a una persona o 1 y 1 en la mesa.",
+        "Elige a tu víctima: le regalas un shot o 2 tragos al seco.",
+        "Salvado. Manda a tomar 2 tragos a quien esté más callado en la mesa.",
+        "Regala 1 trago a dos personas distintas del panel ahora mismo.",
+        "Zafas limpio y eliges a alguien para que se tome lo que le queda en el vaso."
+      ],
+      wildcard: [
+        "¡COMODÍN EN PERSONA! Murci y la mesa deciden ahora mismo qué poder te dan (inmunidad, pasar un castigo o crear una regla).",
+        "¡COMODÍN LIBRE! Negocia en vivo con Murci y el panel qué beneficio te llevas en esta ronda.",
+        "¡TARJETA DE COMODÍN! Guardas un comodín para usarlo cuando quieras o lo cobras ahora según diga la mesa."
+      ],
+      all: [
+        "¡Nadie se salva! Todo el panel levanta el vaso y toma.",
+        "Brindis oficial de La Piscoteka: todos toman incluido backstage.",
+        "Todos los que estén usando algo negro toman 2 tragos ahora.",
+        "Toman todos menos el que giró la ruleta.",
+        "¡Salud con el chat de Kick! Todos toman al mismo tiempo."
+      ],
+      normal: [
+        "¿Cuál ha sido tu peor papelón en un carrete en Copiapó?",
+        "De los presentes en la mesa, ¿a quién NO le confiarías un secreto?",
+        "¿Qué es lo más tóxico que has revisado en un celular ajeno?",
+        "¿Cuál es la mentira más grande que has dicho para salir a carretear?",
+        "¿Con qué integrante del panel te irías de viaje y con quién jamás?",
+        "Cuenta una anécdota post-carrete que nunca hayas contado en vivo.",
+        "¿Cuál es tu mayor 'red flag' que tratas de ocultar al principio?",
+        "Si tuvieras que sacar a alguien del grupo de WhatsApp, ¿quién sería?",
+        "¿Alguna vez te enamoraste de alguien que era un desastre total? Cuenta.",
+        "¿Quién de esta mesa tiene más pinta de desaparecer del carrete sin avisar?",
+        "¿Cuál es el mensaje más vergonzoso que has mandado curado?",
+        "¿A qué ex le pedirías perdón o le dirías sus verdades en vivo?",
+        "De la mesa actual, ¿quién es el más chamullento cuando sale de noche?",
+        "¿Qué es lo más caro que has perdido o roto en una noche de fiesta?"
+      ],
+      hot: [
+        "¿Cuál ha sido el lugar más arriesgado o público donde has tenido acción?",
+        "Del 1 al 10, ¿qué tan bueno eres en la cama y quién de la mesa te tiene más pinta de sorprender?",
+        "¿Has tenido algún 'remember' con un ex mientras ya estabas saliendo con otra persona?",
+        "¿Cuál es tu fantasía pendiente que todavía no te atreves a proponer?",
+        "Muestra la última foto oculta o el último DM subido de tono, o tómate un shot al seco.",
+        "¿Con quién de esta mesa tendrías una noche sin compromiso si nadie se enterara?",
+        "¿Cuál ha sido tu experiencia más intensa de una sola noche?",
+        "¿Alguna vez te pillaron en pleno acto? Cuenta cómo safaste o al seco.",
+        "¿Qué es lo más atrevido que te han pedido en la intimidad?",
+        "¿Has estado con dos personas del mismo círculo de amigos? Confiesa o shot.",
+        "¿Cuál es tu postura favorita o qué no puede faltar en una noche 10/10?",
+        "¿Alguna vez mandaste una foto comprometedora al chat equivocado?",
+        "De la mesa, ¿a quién le darías un beso de 5 segundos si fuera reto obligatorio?",
+        "¿Cuál ha sido tu cita o encuentro más desastroso en la cama?"
+      ],
+      dare: [
+        "Muestra los últimos 3 mensajes de tu WhatsApp o Instagram en cámara.",
+        "Haz una llamada en altavoz a un contacto elegido por el panel y dile 'tengo que contarte algo grave'.",
+        "Deja que el compañero de tu derecha mande un emoji cualquiera a tu último chat.",
+        "Baila 20 segundos al ritmo que ponga el DJ ahora mismo en el estudio.",
+        "Imita durante 30 segundos a otro integrante de la mesa hasta que el chat adivine quién es.",
+        "Tómate un trago sin usar las manos (ayudado por alguien de la mesa).",
+        "Sube una historia rápida a tu Instagram ahora mismo diciendo lo que te dicte Murci.",
+        "Intercambia el vaso con la persona que tienes al frente durante las próximas 2 rondas.",
+        "Deja que el chat de Kick elija una palabra prohibida para ti; si la dices, tomas al seco.",
+        "Haz 10 sentadillas o flexiones en vivo mientras el panel te cuenta.",
+        "Lee en voz alta tu última búsqueda en Instagram o TikTok.",
+        "Manda un audio de 5 segundos a tu tercer chat de WhatsApp diciendo '¿estás despierto?'."
+      ]
+    };
+
+    let state = {
+      players: [
+        { id: "p1", name: "Murci", handle: "@murci.animador", comodines: 0 },
+        { id: "p2", name: "Sabi", handle: "@sabi.cantt", comodines: 0 },
+        { id: "p3", name: "Pepa", handle: "@pepitalazen", comodines: 0 },
+        { id: "p4", name: "Noe", handle: "@noelex__", comodines: 0 },
+        { id: "p5", name: "Anto", handle: "@soyanto_16", comodines: 0 },
+        { id: "p6", name: "Luciano", handle: "@ftluxx", comodines: 0 }
+      ],
+      turnIndex: 0,
+      secretHotOnObs: false,
+      customCards: [],
+      usedPrompts: [],
+      spin: null,
+      updatedAt: Date.now()
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const view = params.get("view") || "launcher";
+
+    const viewLauncher = document.getElementById("viewLauncher");
+    const studioHeader = document.getElementById("studioHeader");
+    const viewControl = document.getElementById("viewControl");
+    const viewMesa = document.getElementById("viewMesa");
+    const viewObs = document.getElementById("viewObs");
+
+    let activeCanvas = null;
+
+    if (view === "control") {
+      studioHeader.classList.remove("hidden");
+      viewControl.classList.remove("hidden");
+      activeCanvas = document.getElementById("wheelCanvasCtrl");
+    } else if (view === "mesa") {
+      studioHeader.classList.remove("hidden");
+      viewMesa.classList.remove("hidden");
+      activeCanvas = document.getElementById("wheelCanvasMesa");
+    } else if (view === "obs") {
+      document.body.classList.add("mode-obs");
+      viewObs.classList.remove("hidden");
+      activeCanvas = document.getElementById("wheelCanvasObs");
+    } else {
+      viewLauncher.classList.remove("hidden");
+    }
+
+    // --- PRECARGA DEL LOGO PISCOTEKA.PNG PARA EL CENTRO DE LA RULETA ---
+    const centerLogoImg = new Image();
+    let centerLogoLoaded = false;
+    centerLogoImg.onload = () => {
+      centerLogoLoaded = true;
+      drawWheel();
+    };
+    centerLogoImg.onerror = () => {
+      centerLogoLoaded = false;
+      drawWheel();
+    };
+    centerLogoImg.src = "piscoteka.png";
+
+    // --- MOTOR DE AUDIO MECÁNICO CON LIMITADOR ---
+    const WheelAudio = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let compressor = null;
+      let noiseBuffer = null;
+      let lastTickMs = 0;
+      let muted = false;
+      let userVolume = 0.35;
+
+      function ensureContext() {
+        if (view === "obs") return null;
+        if (!ctx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          ctx = new AudioContextClass();
+
+          compressor = ctx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-18, ctx.currentTime);
+          compressor.knee.setValueAtTime(12, ctx.currentTime);
+          compressor.ratio.setValueAtTime(10, ctx.currentTime);
+          compressor.attack.setValueAtTime(0.002, ctx.currentTime);
+          compressor.release.setValueAtTime(0.08, ctx.currentTime);
+
+          masterGain = ctx.createGain();
+          masterGain.gain.setValueAtTime(muted ? 0 : userVolume, ctx.currentTime);
+
+          compressor.connect(masterGain);
+          masterGain.connect(ctx.destination);
+
+          const length = Math.floor(ctx.sampleRate * 0.025);
+          noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < length; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.35));
+          }
+        }
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tick(speedRatio = 0.5) {
+        if (muted || view === "obs") return;
+        const nowPerf = performance.now();
+        if (nowPerf - lastTickMs < 42) return;
+        lastTickMs = nowPerf;
+
+        const audio = ensureContext();
+        if (!audio || audio.state !== "running") return;
+
+        const t = audio.currentTime;
+
+        const noise = audio.createBufferSource();
+        noise.buffer = noiseBuffer;
+
+        const filter = audio.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1450 + speedRatio * 550, t);
+        filter.Q.setValueAtTime(2.6, t);
+
+        const noiseGain = audio.createGain();
+        noiseGain.gain.setValueAtTime(0.0001, t);
+        noiseGain.gain.linearRampToValueAtTime(0.22, t + 0.002);
+        noiseGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.022);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(compressor);
+        noise.start(t);
+
+        const osc = audio.createOscillator();
+        const oscGain = audio.createGain();
+        osc.type = "sine";
+        const startFreq = 390 + speedRatio * 130;
+        osc.frequency.setValueAtTime(startFreq, t);
+        osc.frequency.exponentialRampToValueAtTime(125, t + 0.024);
+
+        oscGain.gain.setValueAtTime(0.0001, t);
+        oscGain.gain.linearRampToValueAtTime(0.18, t + 0.003);
+        oscGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.025);
+
+        osc.connect(oscGain);
+        oscGain.connect(compressor);
+        osc.start(t);
+        osc.stop(t + 0.028);
+      }
+
+      function land(sliceType) {
+        if (muted || view === "obs") return;
+        const audio = ensureContext();
+        if (!audio || audio.state !== "running") return;
+
+        const t = audio.currentTime + 0.04;
+        let notes = [523.25, 659.25];
+        if (sliceType === "save" || sliceType === "gift" || sliceType === "wildcard") {
+          notes = [523.25, 659.25, 783.99];
+        } else if (sliceType === "hot" || sliceType === "shot") {
+          notes = [293.66, 277.18];
+        }
+
+        notes.forEach((freq, idx) => {
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = "sine";
+          const start = t + idx * 0.075;
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.linearRampToValueAtTime(0.16, start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
+
+          osc.connect(gain);
+          gain.connect(compressor);
+          osc.start(start);
+          osc.stop(start + 0.34);
+        });
+      }
+
+      function setVolume(val0to100) {
+        userVolume = Math.max(0, Math.min(1, val0to100 / 100));
+        if (ctx && masterGain) {
+          masterGain.gain.setTargetAtTime(muted ? 0 : userVolume, ctx.currentTime, 0.02);
+        }
+      }
+
+      function toggleMute() {
+        muted = !muted;
+        ensureContext();
+        if (ctx && masterGain) {
+          masterGain.gain.setTargetAtTime(muted ? 0 : userVolume, ctx.currentTime, 0.02);
+        }
+        return muted;
+      }
+
+      return { ensureContext, tick, land, setVolume, toggleMute };
+    })();
+
+    window.addEventListener("pointerdown", () => WheelAudio.ensureContext(), { once: true });
+
+    const btnMuteAudio = document.getElementById("btnMuteAudio");
+    const volumeSlider = document.getElementById("volumeSlider");
+    if (btnMuteAudio) {
+      btnMuteAudio.addEventListener("click", () => {
+        const isMuted = WheelAudio.toggleMute();
+        btnMuteAudio.textContent = isMuted ? "SONIDO OFF" : "SONIDO ON";
+        btnMuteAudio.style.color = isMuted ? "#fca5a5" : "var(--gold-light)";
+      });
+    }
+    if (volumeSlider) {
+      volumeSlider.addEventListener("input", (e) => {
+        WheelAudio.ensureContext();
+        WheelAudio.setVolume(Number(e.target.value));
+      });
+    }
+
+    // --- MOTOR DE DIBUJO DE LA RULETA + CHISPAS DORADAS ---
+    let currentAngle = 0;
+    let clapperKick = 0;
+    let lastPegIndex = -1;
+    let animatingSpinId = null;
+    let spinRafId = null;
+    let isSpinning = false;
+    let celebrationPhase = 0;
+    let sparks = [];
+    let sparkRafId = null;
+
+    function triggerCelebrationSparks() {
+      const logicalSize = Number(activeCanvas?.dataset.size) || 450;
+      const cx = logicalSize / 2;
+      const cy = logicalSize / 2;
+      const rimR = logicalSize * 0.45;
+      sparks = [];
+
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.2;
+        const speed = 1.4 + Math.random() * 2.8;
+        sparks.push({
+          x: cx + Math.cos(angle) * (rimR - 6),
+          y: cy + Math.sin(angle) * (rimR - 6),
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.4,
+          size: 1.8 + Math.random() * 2.4,
+          alpha: 1,
+          color: i % 3 === 0 ? "#ffffff" : "#fae38c"
+        });
+      }
+
+      if (sparkRafId) cancelAnimationFrame(sparkRafId);
+      function animateSparks() {
+        celebrationPhase += 0.12;
+        let alive = false;
+        sparks.forEach(s => {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.045;
+          s.alpha -= 0.022;
+          if (s.alpha > 0) alive = true;
+        });
+        drawWheel();
+        if (alive) {
+          sparkRafId = requestAnimationFrame(animateSparks);
+        } else {
+          sparks = [];
+          drawWheel();
+        }
+      }
+      sparkRafId = requestAnimationFrame(animateSparks);
+    }
+
+    function drawWheel() {
+      if (!activeCanvas) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const logicalSize = Number(activeCanvas.dataset.size) || 450;
+      const bufferSize = Math.round(logicalSize * dpr);
+
+      if (activeCanvas.width !== bufferSize || activeCanvas.height !== bufferSize) {
+        activeCanvas.width = bufferSize;
+        activeCanvas.height = bufferSize;
+        activeCanvas.style.width = logicalSize + "px";
+      }
+
+      const ctx = activeCanvas.getContext("2d");
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cx = logicalSize / 2;
+      const cy = logicalSize / 2;
+      const outerRadius = logicalSize * 0.455;
+      const wheelRadius = outerRadius - 18;
+      const numSlices = SLICES.length;
+      const arc = (Math.PI * 2) / numSlices;
+
+      ctx.clearRect(0, 0, logicalSize, logicalSize);
+
+      // 1. Halo dorado sutil detrás del aro
+      const backGlow = ctx.createRadialGradient(cx, cy, wheelRadius * 0.85, cx, cy, outerRadius + 14);
+      backGlow.addColorStop(0, "rgba(212, 175, 55, 0.25)");
+      backGlow.addColorStop(1, "rgba(212, 175, 55, 0)");
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerRadius + 14, 0, Math.PI * 2);
+      ctx.fillStyle = backGlow;
+      ctx.fill();
+
+      // 2. Bisel exterior dorado metálico biselado
+      const rimGrad = ctx.createLinearGradient(cx - outerRadius, cy - outerRadius, cx + outerRadius, cy + outerRadius);
+      rimGrad.addColorStop(0, "#fff2b2");
+      rimGrad.addColorStop(0.28, "#d4af37");
+      rimGrad.addColorStop(0.55, "#7d5b12");
+      rimGrad.addColorStop(0.82, "#fae38c");
+      rimGrad.addColorStop(1, "#a67c1e");
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+      ctx.fillStyle = rimGrad;
+      ctx.fill();
+
+      // Anillo oscuro de contraste interior
+      ctx.beginPath();
+      ctx.arc(cx, cy, wheelRadius + 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#040a07";
+      ctx.fill();
+
+      // 3. Casillas con degradado radial 3D
+      for (let i = 0; i < numSlices; i++) {
+        const slice = SLICES[i];
+        const startAngle = currentAngle + i * arc;
+        const endAngle = startAngle + arc;
+
+        const sliceGrad = ctx.createRadialGradient(cx, cy, logicalSize * 0.08, cx, cy, wheelRadius);
+        sliceGrad.addColorStop(0, slice.bgDark);
+        sliceGrad.addColorStop(0.75, slice.bg);
+        sliceGrad.addColorStop(1, slice.bgDark);
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, wheelRadius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = sliceGrad;
+        ctx.fill();
+
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "rgba(250, 227, 140, 0.55)";
+        ctx.stroke();
+
+        // Texto radial con sombra sutil para máxima lectura
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAngle + arc / 2);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = slice.text;
+        const fontSize = Math.round(logicalSize * 0.03);
+        ctx.font = `700 ${fontSize}px 'Oswald', sans-serif`;
+        if (slice.text === "#ffffff" || slice.text === "#fae38c" || slice.text === "#f7f3e8") {
+          ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+          ctx.shadowBlur = 4;
+        }
+        ctx.fillText(slice.label, wheelRadius - 20, 0);
+        ctx.restore();
+      }
+
+      // 4. Sombra interna en el borde de la rueda
+      const innerShadow = ctx.createRadialGradient(cx, cy, wheelRadius - 14, cx, cy, wheelRadius);
+      innerShadow.addColorStop(0, "rgba(0,0,0,0)");
+      innerShadow.addColorStop(1, "rgba(0,0,0,0.48)");
+      ctx.beginPath();
+      ctx.arc(cx, cy, wheelRadius, 0, Math.PI * 2);
+      ctx.fillStyle = innerShadow;
+      ctx.fill();
+
+      // 5. 24 Luces de estudio en el aro exterior + pines dorados
+      const totalBulbs = 24;
+      const bulbRadiusTrack = wheelRadius + 11;
+      for (let b = 0; b < totalBulbs; b++) {
+        const bAngle = (b * Math.PI * 2) / totalBulbs;
+        const bx = cx + Math.cos(bAngle) * bulbRadiusTrack;
+        const by = cy + Math.sin(bAngle) * bulbRadiusTrack;
+
+        const isLit = isSpinning
+          ? ((b + Math.floor(currentAngle * 5)) % 2 === 0)
+          : (sparks.length > 0 ? ((b + Math.floor(celebrationPhase)) % 2 === 0) : (b % 2 === 0));
+
+        ctx.beginPath();
+        ctx.arc(bx, by, isLit ? 3.4 : 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = isLit ? "#fffbe6" : "#4a3609";
+        ctx.fill();
+
+        if (isLit) {
+          ctx.beginPath();
+          ctx.arc(bx, by, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 243, 176, 0.32)";
+          ctx.fill();
+        }
+      }
+
+      // 6. Medallón central con el logo piscoteka.png
+      const hubOuterR = logicalSize * 0.132;
+      const hubInnerR = hubOuterR - 5.5;
+
+      // Aro dorado exterior del centro
+      const hubRimGrad = ctx.createLinearGradient(cx - hubOuterR, cy - hubOuterR, cx + hubOuterR, cy + hubOuterR);
+      hubRimGrad.addColorStop(0, "#fff2b2");
+      hubRimGrad.addColorStop(0.5, "#c59b27");
+      hubRimGrad.addColorStop(1, "#6e510d");
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, hubOuterR, 0, Math.PI * 2);
+      ctx.fillStyle = hubRimGrad;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#040a07";
+      ctx.stroke();
+
+      // Interior oscuro recortado en círculo para el logo
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, hubInnerR, 0, Math.PI * 2);
+      ctx.clip();
+
+      const hubBgGrad = ctx.createRadialGradient(cx, cy - hubInnerR * 0.3, 4, cx, cy, hubInnerR);
+      hubBgGrad.addColorStop(0, "#123324");
+      hubBgGrad.addColorStop(1, "#040b08");
+      ctx.fillStyle = hubBgGrad;
+      ctx.fillRect(cx - hubInnerR, cy - hubInnerR, hubInnerR * 2, hubInnerR * 2);
+
+      if (centerLogoLoaded && centerLogoImg.naturalWidth > 0) {
+        const maxDraw = hubInnerR * 1.66;
+        const aspect = centerLogoImg.naturalWidth / centerLogoImg.naturalHeight;
+        let drawW = maxDraw;
+        let drawH = maxDraw;
+        if (aspect > 1) {
+          drawH = maxDraw / aspect;
+        } else {
+          drawW = maxDraw * aspect;
+        }
+        ctx.drawImage(centerLogoImg, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
+      } else {
+        ctx.fillStyle = "#fae38c";
+        ctx.font = `900 ${Math.round(logicalSize * 0.036)}px 'Cinzel', serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("LP", cx, cy + 1);
+      }
+      ctx.restore();
+
+      // 7. Gatillo / Puntero superior metálico 3D con gema central
+      ctx.save();
+      ctx.translate(cx, cy - outerRadius - 3);
+      ctx.rotate(-clapperKick * 0.42);
+
+      ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 4;
+
+      ctx.beginPath();
+      ctx.moveTo(-16, -8);
+      ctx.lineTo(16, -8);
+      ctx.lineTo(0, 30);
+      ctx.closePath();
+      const ptrGrad = ctx.createLinearGradient(-16, 0, 16, 0);
+      ptrGrad.addColorStop(0, "#fff2b2");
+      ptrGrad.addColorStop(0.5, "#d4af37");
+      ptrGrad.addColorStop(1, "#8c6b19");
+      ctx.fillStyle = ptrGrad;
+      ctx.fill();
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = "#040a07";
+      ctx.stroke();
+
+      // Remache central del puntero
+      ctx.shadowColor = "transparent";
+      ctx.beginPath();
+      ctx.arc(0, 1, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#991b1b";
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "#fff2b2";
+      ctx.stroke();
+
+      ctx.restore();
+
+      // 8. Chispas de celebración si están activas
+      if (sparks.length > 0) {
+        sparks.forEach(s => {
+          if (s.alpha <= 0) return;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, s.alpha);
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fillStyle = s.color;
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      ctx.restore();
+    }
+
+    function animateSpinTo(spinData) {
+      if (!spinData || spinData.id === animatingSpinId) return;
+      animatingSpinId = spinData.id;
+
+      if (spinRafId) cancelAnimationFrame(spinRafId);
+      isSpinning = true;
+      lastPegIndex = -1;
+      const spinButton = document.getElementById("btnSpin");
+      if (spinButton) spinButton.disabled = true;
+
+      const startAngle = currentAngle;
+      const targetAngle = spinData.targetAngle;
+      const duration = spinData.duration || 5000;
+      const startTime = performance.now();
+      const arc = (Math.PI * 2) / SLICES.length;
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - t, 4.2);
+        currentAngle = startAngle + (targetAngle - startAngle) * ease;
+
+        const normalized = (((currentAngle + Math.PI / 2) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const pegIndex = Math.floor(normalized / arc);
+        if (pegIndex !== lastPegIndex && t < 0.995) {
+          lastPegIndex = pegIndex;
+          clapperKick = 1;
+          WheelAudio.tick(1 - t);
+        } else {
+          clapperKick *= 0.85;
+        }
+
+        drawWheel();
+
+        if (t < 1) {
+          spinRafId = requestAnimationFrame(frame);
+        } else {
+          currentAngle = targetAngle;
+          clapperKick = 0;
+          isSpinning = false;
+          if (spinButton) spinButton.disabled = false;
+          drawWheel();
+          triggerCelebrationSparks();
+          const landedSlice = SLICES[spinData.sliceIndex];
+          if (landedSlice) WheelAudio.land(landedSlice.type);
+          renderResultCard(spinData, true);
+        }
+      }
+
+      hideResultCards();
+      spinRafId = requestAnimationFrame(frame);
+    }
+
+    // --- MOTOR DE SINCRONIZACIÓN BIDIRECCIONAL ---
+    const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("piscoteka_ruleta_v1") : null;
+    const syncStatusEl = document.getElementById("syncStatus");
+
+    async function pushState() {
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem("piscoteka_ruleta_state", JSON.stringify(state));
+      } catch (e) {}
+
+      if (channel) {
+        channel.postMessage(state);
+      }
+
+      if (FIREBASE_DB_URL) {
+        try {
+          await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/ruleta.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state)
+          });
+          if (syncStatusEl) syncStatusEl.textContent = "EN VIVO • NUBE CONECTADA";
+        } catch (err) {
+          if (syncStatusEl) syncStatusEl.textContent = "ERROR DE RED";
+        }
+      }
+      applyStateToUI(state);
+    }
+
+    function receiveIncomingState(incoming) {
+      if (!incoming || typeof incoming !== "object") return;
+      const prevSpinId = state.spin ? state.spin.id : null;
+      const prevPrompt = state.spin ? state.spin.prompt : null;
+      state = {
+        ...state,
+        ...incoming,
+        customCards: Array.isArray(incoming.customCards) ? incoming.customCards : [],
+        usedPrompts: Array.isArray(incoming.usedPrompts) ? incoming.usedPrompts : []
+      };
+      applyStateToUI(state);
+
+      if (state.spin && state.spin.id !== prevSpinId) {
+        if (state.spin.duration > 0) {
+          animateSpinTo(state.spin);
+        } else {
+          animatingSpinId = state.spin.id;
+          renderResultCard(state.spin, true);
+        }
+      } else if (state.spin && state.spin.prompt !== prevPrompt) {
+        renderResultCard(state.spin, true);
+      } else if (!state.spin) {
+        hideResultCards();
+      }
+    }
+
+    if (channel) {
+      channel.onmessage = (ev) => receiveIncomingState(ev.data);
+    }
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === "piscoteka_ruleta_state" && ev.newValue) {
+        receiveIncomingState(JSON.parse(ev.newValue));
+      }
+    });
+
+    if (FIREBASE_DB_URL) {
+      if (syncStatusEl) syncStatusEl.textContent = "EN VIVO • NUBE CONECTADA";
+      setInterval(async () => {
+        if (isSpinning) return;
+        try {
+          const res = await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/ruleta.json`);
+          const data = await res.json();
+          if (data && data.updatedAt > state.updatedAt) {
+            receiveIncomingState(data);
+          }
+        } catch (e) {}
+      }, 950);
+    }
+
+    // --- ACTUALIZACIÓN DE INTERFAZ ---
+    function hideResultCards() {
+      ["resultCardCtrl", "resultCardMesa", "resultCardObs"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("visible");
+      });
+    }
+
+    function renderResultCard(spin, showNow) {
+      if (!spin || !showNow) return;
+      const slice = SLICES[spin.sliceIndex] || SLICES[3];
+      const isHot = slice.type === "hot" || slice.type === "shot";
+      const isSave = slice.type === "save" || slice.type === "gift" || slice.type === "wildcard";
+
+      const configs = [
+        { card: "resultCardCtrl", cat: "resCatCtrl", who: "resWhoCtrl", title: "resTitleCtrl", prompt: "resPromptCtrl", author: "resAuthorCtrl", hideHot: false },
+        { card: "resultCardMesa", cat: "resCatMesa", who: "resWhoMesa", title: "resTitleMesa", prompt: "resPromptMesa", author: "resAuthorMesa", hideHot: false },
+        { card: "resultCardObs",  cat: "resCatObs",  who: "resWhoObs",  title: "resTitleObs",  prompt: "resPromptObs",  author: "resAuthorObs",  hideHot: state.secretHotOnObs && slice.type === "hot" }
+      ];
+
+      configs.forEach(c => {
+        const cardEl = document.getElementById(c.card);
+        if (!cardEl) return;
+        cardEl.classList.remove("type-hot", "type-save");
+        if (isHot) cardEl.classList.add("type-hot");
+        if (isSave) cardEl.classList.add("type-save");
+
+        document.getElementById(c.cat).textContent = spin.customCategory || slice.category;
+        document.getElementById(c.who).textContent = spin.playerName;
+        document.getElementById(c.title).textContent = spin.customTitle || slice.label;
+        document.getElementById(c.prompt).textContent = c.hideHot
+          ? "Pregunta secreta enviada al celular del panelista en turno."
+          : spin.prompt;
+
+        const authorEl = document.getElementById(c.author);
+        if (authorEl) {
+          if (spin.author) {
+            authorEl.textContent = `Aporte en vivo de: ${spin.author}`;
+            authorEl.classList.remove("hidden");
+          } else {
+            authorEl.classList.add("hidden");
+          }
+        }
+
+        cardEl.classList.add("visible");
+      });
+    }
+
+    function applyStateToUI(st) {
+      const currentPlayer = st.players[st.turnIndex % Math.max(st.players.length, 1)] || { name: "Invitado", handle: "@lapiscoteka" };
+
+      [["ctrlPlayerName", "ctrlPlayerHandle"], ["mesaPlayerName", "mesaPlayerHandle"], ["obsPlayerName", "obsPlayerHandle"]].forEach(([nId, hId]) => {
+        const nEl = document.getElementById(nId);
+        const hEl = document.getElementById(hId);
+        if (nEl) nEl.textContent = currentPlayer.name;
+        if (hEl) hEl.textContent = currentPlayer.handle || "";
+      });
+
+      const rosterList = document.getElementById("rosterList");
+      if (rosterList) {
+        rosterList.innerHTML = st.players.map((p, idx) => `
+          <div class="roster-item ${idx === st.turnIndex ? "active" : ""}" data-idx="${idx}">
+            <div class="roster-info">
+              <span class="roster-name">${p.name}</span>
+              <span class="roster-handle">${p.handle || ""}</span>
+            </div>
+            <div class="roster-actions" onclick="event.stopPropagation()">
+              ${p.comodines > 0 ? `<span class="comodin-badge">COMODÍN ×${p.comodines}</span>` : ""}
+              <button class="mini-btn" onclick="window.modComodin(${idx}, 1)">+Comodín</button>
+              ${p.comodines > 0 ? `<button class="mini-btn" onclick="window.modComodin(${idx}, -1)">Usar</button>` : ""}
+              <button class="mini-btn" style="color:#fca5a5" onclick="window.removePlayer(${idx})">✕</button>
+            </div>
+          </div>
+        `).join("");
+
+        rosterList.querySelectorAll(".roster-item").forEach(item => {
+          item.addEventListener("click", () => {
+            state.turnIndex = Number(item.dataset.idx);
+            pushState();
+          });
+        });
+      }
+
+      const mesaComodines = document.getElementById("mesaComodinesList");
+      if (mesaComodines) {
+        const holders = st.players.filter(p => p.comodines > 0);
+        mesaComodines.innerHTML = holders.length
+          ? holders.map(p => `<span class="comodin-badge">${p.name} (${p.comodines})</span>`).join("")
+          : `<span style="font-size:13px; color:#8ba197;">Nadie tiene comodines acumulados aún.</span>`;
+      }
+
+      const customCards = st.customCards || [];
+      const countEl = document.getElementById("ctrlCustomCount");
+      if (countEl) countEl.textContent = `${customCards.length} agregadas en vivo`;
+
+      const customListEl = document.getElementById("ctrlCustomList");
+      if (customListEl) {
+        customListEl.innerHTML = customCards.map((c, idx) => {
+          const meta = TYPE_META[c.type] || TYPE_META.dare;
+          return `
+            <div class="custom-card-pill">
+              <div style="min-width: 0;">
+                <div class="custom-card-meta">${meta.title} • ${c.author || "Mesa"}</div>
+                <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e2e8f0;">${c.text}</div>
+              </div>
+              <button class="mini-btn" style="color:#fca5a5; flex-shrink:0;" onclick="window.removeCustomCard(${idx})">✕</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const toggleHot = document.getElementById("toggleSecretHot");
+      if (toggleHot) toggleHot.checked = !!st.secretHotOnObs;
+    }
+
+    // --- SELECCIÓN INTELIGENTE DE CARTAS ---
+    function pickPromptEntry(type) {
+      const customPool = (state.customCards || [])
+        .filter(c => c.type === type)
+        .map(c => ({ key: "custom:" + c.id, text: c.text, author: c.author || "" }));
+
+      const builtInList = DECK[type] || DECK.normal;
+      const builtInPool = builtInList.map((txt, i) => ({ key: `${type}:${i}`, text: txt, author: "" }));
+
+      const unusedCustom = customPool.filter(item => !state.usedPrompts.includes(item.key));
+      if (unusedCustom.length > 0) {
+        const chosen = unusedCustom[Math.floor(Math.random() * unusedCustom.length)];
+        state.usedPrompts.push(chosen.key);
+        return chosen;
+      }
+
+      let unusedBuiltIn = builtInPool.filter(item => !state.usedPrompts.includes(item.key));
+      if (unusedBuiltIn.length === 0) {
+        state.usedPrompts = state.usedPrompts.filter(k => !k.startsWith(type + ":"));
+        unusedBuiltIn = builtInPool;
+      }
+
+      const chosen = unusedBuiltIn[Math.floor(Math.random() * unusedBuiltIn.length)];
+      state.usedPrompts.push(chosen.key);
+      return chosen;
+    }
+
+    // --- ACCIONES DEL CONTROL ---
+    const btnSpin = document.getElementById("btnSpin");
+    if (btnSpin) {
+      btnSpin.addEventListener("click", () => {
+        if (isSpinning) return;
+        WheelAudio.ensureContext();
+        const targetIndex = Math.floor(Math.random() * SLICES.length);
+        const slice = SLICES[targetIndex];
+        const arc = (Math.PI * 2) / SLICES.length;
+        const jitter = (Math.random() - 0.5) * arc * 0.5;
+        const desiredMod = ((-Math.PI / 2 - (targetIndex + 0.5) * arc + jitter) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const currentMod = ((currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        let delta = desiredMod - currentMod;
+        if (delta <= 0) delta += Math.PI * 2;
+        const targetAngle = currentAngle + (Math.PI * 2 * 6) + delta;
+
+        const player = state.players[state.turnIndex % Math.max(state.players.length, 1)] || { name: "Invitado" };
+        if (slice.type === "wildcard" && state.players[state.turnIndex]) {
+          state.players[state.turnIndex].comodines += 1;
+        }
+
+        const entry = pickPromptEntry(slice.type);
+        state.spin = {
+          id: Date.now(),
+          sliceIndex: targetIndex,
+          targetAngle,
+          duration: 5000,
+          playerName: player.name,
+          prompt: entry.text,
+          author: entry.author
+        };
+
+        pushState();
+        animateSpinTo(state.spin);
+      });
+    }
+
+    const btnNextTurn = document.getElementById("btnNextTurn");
+    if (btnNextTurn) {
+      btnNextTurn.addEventListener("click", () => {
+        if (!state.players.length) return;
+        state.turnIndex = (state.turnIndex + 1) % state.players.length;
+        pushState();
+      });
+    }
+
+    const btnRerollPrompt = document.getElementById("btnRerollPrompt");
+    if (btnRerollPrompt) {
+      btnRerollPrompt.addEventListener("click", () => {
+        if (!state.spin) return;
+        const slice = SLICES[state.spin.sliceIndex];
+        const entry = pickPromptEntry(slice.type);
+        state.spin.prompt = entry.text;
+        state.spin.author = entry.author;
+        state.spin.customTitle = null;
+        state.spin.customCategory = null;
+        pushState();
+        renderResultCard(state.spin, true);
+      });
+    }
+
+    const btnClearResult = document.getElementById("btnClearResult");
+    if (btnClearResult) {
+      btnClearResult.addEventListener("click", () => {
+        state.spin = null;
+        pushState();
+        hideResultCards();
+      });
+    }
+
+    const toggleSecretHot = document.getElementById("toggleSecretHot");
+    if (toggleSecretHot) {
+      toggleSecretHot.addEventListener("change", () => {
+        state.secretHotOnObs = toggleSecretHot.checked;
+        pushState();
+      });
+    }
+
+    const addPlayerForm = document.getElementById("addPlayerForm");
+    if (addPlayerForm) {
+      addPlayerForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("newPlayerName").value.trim();
+        let handle = document.getElementById("newPlayerHandle").value.trim();
+        if (!name) return;
+        if (handle && !handle.startsWith("@")) handle = "@" + handle;
+        state.players.push({ id: "p" + Date.now(), name, handle, comodines: 0 });
+        document.getElementById("newPlayerName").value = "";
+        document.getElementById("newPlayerHandle").value = "";
+        pushState();
+      });
+    }
+
+    // --- FUNCIONES COMPARTIDAS PARA AGREGAR CARTAS (CONTROL Y MESA) ---
+    function handleCustomCardAction({ typeId, authorId, textId, pushLive, toastId }) {
+      const typeEl = document.getElementById(typeId);
+      const authorEl = document.getElementById(authorId);
+      const textEl = document.getElementById(textId);
+      const toastEl = toastId ? document.getElementById(toastId) : null;
+
+      if (!typeEl || !textEl) return;
+      const type = typeEl.value;
+      const text = textEl.value.trim();
+      const author = authorEl ? authorEl.value.trim() : "";
+      if (!text) return;
+
+      const newCard = {
+        id: "c" + Date.now(),
+        type,
+        text,
+        author
+      };
+
+      state.customCards.unshift(newCard);
+      textEl.value = "";
+
+      if (pushLive) {
+        const meta = TYPE_META[type] || TYPE_META.dare;
+        const player = state.players[state.turnIndex % Math.max(state.players.length, 1)] || { name: "Panel" };
+        state.spin = {
+          id: Date.now() + 1,
+          sliceIndex: meta.sliceIndex,
+          targetAngle: currentAngle,
+          duration: 0,
+          playerName: player.name,
+          customTitle: meta.title,
+          customCategory: meta.category,
+          prompt: text,
+          author
+        };
+        animatingSpinId = state.spin.id;
+        pushState();
+        renderResultCard(state.spin, true);
+        if (toastEl) {
+          toastEl.textContent = "¡Mostrado en vivo en OBS y en toda la mesa!";
+          setTimeout(() => { toastEl.textContent = ""; }, 3000);
+        }
+      } else {
+        pushState();
+        if (toastEl) {
+          toastEl.textContent = "¡Guardado en la ruleta para los próximos giros!";
+          setTimeout(() => { toastEl.textContent = ""; }, 3000);
+        }
+      }
+    }
+
+    const btnCtrlAddToDeck = document.getElementById("btnCtrlAddToDeck");
+    if (btnCtrlAddToDeck) {
+      btnCtrlAddToDeck.addEventListener("click", () => {
+        handleCustomCardAction({ typeId: "ctrlCardType", authorId: "ctrlCardAuthor", textId: "ctrlCardText", pushLive: false });
+      });
+    }
+
+    const btnCtrlPushNow = document.getElementById("btnCtrlPushNow");
+    if (btnCtrlPushNow) {
+      btnCtrlPushNow.addEventListener("click", () => {
+        handleCustomCardAction({ typeId: "ctrlCardType", authorId: "ctrlCardAuthor", textId: "ctrlCardText", pushLive: true });
+      });
+    }
+
+    const btnMesaAddToDeck = document.getElementById("btnMesaAddToDeck");
+    if (btnMesaAddToDeck) {
+      btnMesaAddToDeck.addEventListener("click", () => {
+        handleCustomCardAction({ typeId: "mesaCardType", authorId: "mesaCardAuthor", textId: "mesaCardText", pushLive: false, toastId: "mesaToast" });
+      });
+    }
+
+    const btnMesaPushNow = document.getElementById("btnMesaPushNow");
+    if (btnMesaPushNow) {
+      btnMesaPushNow.addEventListener("click", () => {
+        handleCustomCardAction({ typeId: "mesaCardType", authorId: "mesaCardAuthor", textId: "mesaCardText", pushLive: true, toastId: "mesaToast" });
+      });
+    }
+
+    window.modComodin = (idx, delta) => {
+      if (!state.players[idx]) return;
+      state.players[idx].comodines = Math.max(0, state.players[idx].comodines + delta);
+      pushState();
+    };
+
+    window.removePlayer = (idx) => {
+      state.players.splice(idx, 1);
+      if (state.turnIndex >= state.players.length) state.turnIndex = 0;
+      pushState();
+    };
+
+    window.removeCustomCard = (idx) => {
+      state.customCards.splice(idx, 1);
+      pushState();
+    };
+
+    // --- INICIALIZACIÓN ---
+    try {
+      const saved = localStorage.getItem("piscoteka_ruleta_state");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state = {
+          ...state,
+          ...parsed,
+          customCards: Array.isArray(parsed.customCards) ? parsed.customCards : [],
+          usedPrompts: Array.isArray(parsed.usedPrompts) ? parsed.usedPrompts : []
+        };
+        if (state.spin && typeof state.spin.targetAngle === "number") {
+          currentAngle = state.spin.targetAngle;
+          animatingSpinId = state.spin.id;
+        }
+      }
+    } catch (e) {}
+
+    applyStateToUI(state);
+    drawWheel();
+    if (state.spin) {
+      renderResultCard(state.spin, true);
+    }
+  </script>
+</body>
+</html>
