@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Piscoteka × Minga Club — Overlay de Pelea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #06090e;
+      --bg-panel: #0c1118;
+      --bg-card: #121a24;
+      --gold: #d4af37;
+      --gold-light: #fae38c;
+      --minga-pink: #ff1e8a;
+      --pisco-green: #164e36;
+      --red-corner: #dc2626;
+      --red-glow: rgba(220, 38, 38, 0.38);
+      --blue-corner: #2563eb;
+      --blue-glow: rgba(37, 99, 235, 0.38);
+      --white: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+      --font-ufc: 'Barlow Condensed', sans-serif;
+      --font-num: 'Oswald', sans-serif;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+
+      /* Colores dinámicos según inversión de esquinas */
+      --left-color: var(--red-corner);
+      --left-glow: var(--red-glow);
+      --right-color: var(--blue-corner);
+      --right-glow: var(--blue-glow);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--white);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(220, 38, 38, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 88% 10%, rgba(37, 99, 235, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(255, 30, 138, 0.1) 0%, transparent 45%);
+    }
+
+    body.mode-obs {
+      background: transparent !important;
+      background-image: none !important;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body.corners-swapped {
+      --left-color: var(--blue-corner);
+      --left-glow: var(--blue-glow);
+      --right-color: var(--red-corner);
+      --right-glow: var(--red-glow);
+    }
+
+    .hidden { display: none !important; }
+
+    /* ================= LOGOS COMPARTIDOS ================= */
+    .dual-logos {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      position: relative;
+    }
+
+    .logo-circle {
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #05070a;
+      transform: scale(1.02);
+    }
+
+    .logo-pisco {
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.45);
+      z-index: 2;
+    }
+
+    .logo-minga {
+      border: 2.5px solid var(--minga-pink);
+      box-shadow: 0 0 16px rgba(255, 30, 138, 0.5);
+      z-index: 1;
+    }
+
+    .logo-x {
+      font-family: var(--font-ufc);
+      font-weight: 800;
+      color: var(--gold-light);
+      background: #080b10;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      line-height: 1;
+      text-shadow: 0 0 8px rgba(212, 175, 55, 0.7);
+    }
+
+    /* ================= LAUNCHER ================= */
+    .launcher {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .launcher .logo-circle { width: 88px; height: 88px; }
+    .launcher .logo-x { width: 32px; height: 32px; font-size: 16px; margin: 0 -10px; }
+
+    .launcher-kicker {
+      font-family: var(--font-ufc);
+      font-size: 16px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin: 18px 0 6px;
+    }
+
+    .launcher-title {
+      font-family: var(--font-ufc);
+      font-size: clamp(38px, 6vw, 62px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      line-height: 0.98;
+      margin-bottom: 10px;
+    }
+
+    .launcher-sub {
+      color: var(--muted);
+      max-width: 520px;
+      font-size: 15px;
+      margin-bottom: 34px;
+      line-height: 1.5;
+    }
+
+    .launcher-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .launch-card {
+      background: linear-gradient(180deg, #131c28 0%, #0b1017 100%);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 12px;
+      padding: 28px 22px;
+      text-decoration: none;
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .launch-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold-light);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(212, 175, 55, 0.2);
+    }
+
+    .tag-pill {
+      font-family: var(--font-ufc);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 3px 12px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--gold), var(--minga-pink));
+      color: #ffffff;
+    }
+
+    .launch-card h3 {
+      font-family: var(--font-ufc);
+      font-size: 28px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .launch-card p { font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+    /* ================= VISTA OBS (1920x1080) ================= */
+    .obs-root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    /* --- 1. FRANJA TIPO UFC --- */
+    .ufc-bar-wrap {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%) translateY(0);
+      width: 1380px;
+      transition: opacity 0.38s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85));
+    }
+
+    .ufc-bar-wrap.pos-bottom { bottom: 32px; }
+    .ufc-bar-wrap.pos-top { top: 28px; }
+
+    .ufc-bar-wrap.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ufc-bar-wrap.pos-bottom.is-hidden { transform: translateX(-50%) translateY(45px); }
+    .ufc-bar-wrap.pos-top.is-hidden { transform: translateX(-50%) translateY(-45px); }
+
+    .ufc-top-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, rgba(8, 12, 18, 0.96), rgba(22, 78, 54, 0.92), rgba(8, 12, 18, 0.96));
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-bottom: none;
+      padding: 4px 26px;
+      clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+      font-family: var(--font-ufc);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+
+    .ufc-top-tag .sep { color: var(--minga-pink); }
+
+    .ufc-main-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 296px 1fr;
+      align-items: stretch;
+      background: linear-gradient(180deg, #161d27 0%, #090c11 100%);
+      border-top: 2px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 3px solid var(--gold);
+      clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%, 0 50%);
+      min-height: 86px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ufc-fighter-wing {
+      display: flex;
+      align-items: center;
+      padding: 10px 28px;
+      position: relative;
+      gap: 16px;
+    }
+
+    .ufc-fighter-wing.left {
+      justify-content: flex-end;
+      text-align: right;
+      background: linear-gradient(90deg, rgba(9, 12, 17, 0.95) 0%, var(--left-glow) 100%);
+      border-left: 8px solid var(--left-color);
+      padding-left: 42px;
+    }
+
+    .ufc-fighter-wing.right {
+      justify-content: flex-start;
+      text-align: left;
+      background: linear-gradient(270deg, rgba(9, 12, 17, 0.95) 0%, var(--right-glow) 100%);
+      border-right: 8px solid var(--right-color);
+      padding-right: 42px;
+    }
+
+    .wing-accent-strip {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+    }
+    .ufc-fighter-wing.left .wing-accent-strip { right: 0; background: var(--left-color); box-shadow: 0 0 14px var(--left-color); }
+    .ufc-fighter-wing.right .wing-accent-strip { left: 0; background: var(--right-color); box-shadow: 0 0 14px var(--right-color); }
+
+    .wing-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .wing-corner-label {
+      font-family: var(--font-ufc);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 1px;
+    }
+    .ufc-fighter-wing.left .wing-corner-label { color: #fecaca; }
+    .ufc-fighter-wing.right .wing-corner-label { color: #bfdbfe; }
+    body.corners-swapped .ufc-fighter-wing.left .wing-corner-label { color: #bfdbfe; }
+    body.corners-swapped .ufc-fighter-wing.right .wing-corner-label { color: #fecaca; }
+
+    .wing-name {
+      font-family: var(--font-ufc);
+      font-size: 40px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      line-height: 0.95;
+      color: #ffffff;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+    }
+
+    .wing-sub {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .wing-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .stat-chip {
+      font-family: var(--font-num);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 2px 9px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .chip-kd {
+      background: rgba(250, 204, 21, 0.2);
+      border: 1px solid #facc15;
+      color: #fef08a;
+    }
+
+    .chip-ded {
+      background: rgba(239, 68, 68, 0.25);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+    }
+
+    /* Bloque central reloj + ambos logos */
+    .ufc-center-hub {
+      background: linear-gradient(180deg, #0b1016 0%, #05070a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 6px 12px;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      position: relative;
+    }
+
+    .ufc-center-hub .logo-circle { width: 48px; height: 48px; }
+    .ufc-center-hub .logo-x { width: 20px; height: 20px; font-size: 11px; margin: 0 -7px; }
+
+    .clock-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 118px;
+    }
+
+    .round-label {
+      font-family: var(--font-ufc);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      line-height: 1;
+    }
+
+    .clock-digits {
+      font-family: var(--font-num);
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 0.98;
+      letter-spacing: 1px;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+    }
+
+    .clock-digits.warn-10 {
+      color: #ff4d4d;
+      animation: pulseWarn 0.7s infinite alternate;
+    }
+
+    .clock-digits.is-rest {
+      color: var(--gold-light);
+    }
+
+    @keyframes pulseWarn {
+      from { transform: scale(1); text-shadow: 0 0 8px rgba(239, 68, 68, 0.4); }
+      to { transform: scale(1.06); text-shadow: 0 0 22px rgba(239, 68, 68, 0.95); }
+    }
+
+    .phase-pill {
+      font-family: var(--font-ufc);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      padding: 1px 8px;
+      border-radius: 3px;
+      background: rgba(34, 197, 94, 0.22);
+      border: 1px solid rgba(34, 197, 94, 0.65);
+      color: #86efac;
+      margin-top: 2px;
+    }
+
+    .phase-pill.rest {
+      background: rgba(212, 175, 55, 0.22);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .phase-pill.warn {
+      background: rgba(239, 68, 68, 0.3);
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
+    .phase-pill.ended {
+      background: rgba(255, 30, 138, 0.26);
+      border-color: var(--minga-pink);
+      color: #fbcfe8;
+    }
+
+    .ufc-sub-ticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(7, 10, 15, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: none;
+      padding: 4px 28px;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 14px 100%);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+
+    .ufc-sub-ticker strong { color: var(--gold-light); }
+
+    /* --- 2. TABLA DE ESTADÍSTICAS ("TALE OF THE TAPE") --- */
+    .tape-overlay {
+      position: absolute;
+      top: 47%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      width: 1460px;
+      background: linear-gradient(165deg, rgba(14, 19, 28, 0.97) 0%, rgba(6, 9, 14, 0.98) 100%);
+      border: 2px solid rgba(212, 175, 55, 0.58);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.92), 0 0 44px rgba(212, 175, 55, 0.18);
+      transition: opacity 0.42s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 30;
+    }
+
+    .tape-overlay.is-hidden {
+      opacity: 0;
+      transform: translate(-50%, -44%) scale(0.95);
+      pointer-events: none;
+    }
+
+    .tape-header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 16px 32px;
+      background: linear-gradient(90deg, var(--left-glow) 0%, rgba(10, 14, 21, 0.98) 32%, rgba(10, 14, 21, 0.98) 68%, var(--right-glow) 100%);
+      border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+    }
+
+    .tape-header-side {
+      font-family: var(--font-ufc);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    .tape-header-side.left { color: #fecaca; text-align: left; }
+    .tape-header-side.right { color: #bfdbfe; text-align: right; }
+    body.corners-swapped .tape-header-side.left { color: #bfdbfe; }
+    body.corners-swapped .tape-header-side.right { color: #fecaca; }
+
+    .tape-brand-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tape-brand-center .logo-circle { width: 78px; height: 78px; }
+    .tape-brand-center .logo-x { width: 28px; height: 28px; font-size: 15px; margin: 0 -10px; }
+
+    .tape-title {
+      font-family: var(--font-ufc);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--gold-light), #ffffff, #ff85c0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+
+    .tape-body {
+      display: grid;
+      grid-template-columns: 350px 1fr 350px;
+      gap: 20px;
+      padding: 22px 28px 26px;
+      align-items: stretch;
+    }
+
+    .fighter-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: rgba(8, 12, 18, 0.72);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .fighter-card.left {
+      border: 2px solid var(--left-color);
+      box-shadow: 0 0 28px var(--left-glow), inset 0 0 36px var(--left-glow);
+    }
+
+    .fighter-card.right {
+      border: 2px solid var(--right-color);
+      box-shadow: 0 0 28px var(--right-glow), inset 0 0 36px var(--right-glow);
+    }
+
+    .fighter-photo-wrap {
+      position: relative;
+      width: 100%;
+      height: 365px;
+      overflow: hidden;
+    }
+
+    .fighter-card.left .fighter-photo-wrap {
+      background: radial-gradient(circle at 50% 38%, var(--left-glow) 0%, #090c12 72%);
+    }
+
+    .fighter-card.right .fighter-photo-wrap {
+      background: radial-gradient(circle at 50% 38%, var(--right-glow) 0%, #090c12 72%);
+    }
+
+    .fighter-photo-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, #070a0f 0%, rgba(7, 10, 15, 0.45) 18%, transparent 45%);
+      pointer-events: none;
+    }
+
+    .fighter-photo {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      width: 108%;
+      height: 108%;
+      object-fit: cover;
+      object-position: 50% 8%;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.85));
+    }
+
+    /* Desplazamiento sutil para limpiar marcas en las esquinas inferiores de las PNG */
+    .fighter-photo.left-offset { transform: translateX(-46%) scale(1.07); }
+    .fighter-photo.right-offset { transform: translateX(-54%) scale(1.07); }
+    .fighter-photo.mirrored.left-offset { transform: translateX(-46%) scale(-1.07, 1.07); }
+    .fighter-photo.mirrored.right-offset { transform: translateX(-54%) scale(-1.07, 1.07); }
+
+    .fighter-plate {
+      width: 100%;
+      padding: 14px 16px 18px;
+      background: #070a0f;
+      border-top: 2px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      z-index: 2;
+    }
+
+    .fighter-nick {
+      font-family: var(--font-ufc);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 2px;
+    }
+
+    .fighter-fullname {
+      font-family: var(--font-ufc);
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 0.96;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #ffffff;
+    }
+
+    .fighter-record-pill {
+      display: inline-block;
+      margin-top: 10px;
+      font-family: var(--font-num);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 3px 16px;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+
+    .fighter-card.left .fighter-record-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid var(--left-color);
+    }
+
+    .fighter-card.right .fighter-record-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid var(--right-color);
+    }
+
+    /* Tabla central de comparación */
+    .stats-table {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 9px;
+      padding: 4px 6px;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 1fr 164px 1fr;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 7px;
+      padding: 9px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-row.is-record {
+      background: rgba(212, 175, 55, 0.1);
+      border-color: rgba(212, 175, 55, 0.42);
+    }
+
+    .stat-val {
+      font-family: var(--font-num);
+      font-size: 25px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: 0.5px;
+      position: relative;
+      z-index: 2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-val.text-small { font-family: var(--font-ufc); font-size: 22px; text-transform: uppercase; }
+    .stat-val.left { text-align: right; padding-right: 14px; }
+    .stat-val.right { text-align: left; padding-left: 14px; }
+    .stat-val.edge-left { color: #ffffff; text-shadow: 0 0 12px var(--left-color); }
+    .stat-val.edge-right { color: #ffffff; text-shadow: 0 0 12px var(--right-color); }
+
+    .stat-label {
+      font-family: var(--font-ufc);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2px 6px;
+    }
+
+    .stat-bar-left, .stat-bar-right {
+      position: absolute;
+      bottom: 0;
+      height: 3px;
+      z-index: 1;
+      transition: width 0.4s ease;
+    }
+    .stat-bar-left { right: 50%; background: var(--left-color); opacity: 0.85; }
+    .stat-bar-right { left: 50%; background: var(--right-color); opacity: 0.85; }
+
+    /* --- 3. BANNER DE GANADOR --- */
+    .winner-banner {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      width: 980px;
+      background: linear-gradient(165deg, rgba(16, 20, 28, 0.98), rgba(6, 9, 13, 0.99));
+      border: 3px solid var(--gold);
+      border-radius: 16px;
+      padding: 28px 36px;
+      text-align: center;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.92), 0 0 48px rgba(212, 175, 55, 0.38);
+      z-index: 40;
+      transition: opacity 0.38s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .winner-banner.is-hidden {
+      opacity: 0;
+      transform: translate(-50%, -44%) scale(0.92);
+      pointer-events: none;
+    }
+
+    .winner-banner .dual-logos .logo-circle { width: 58px; height: 58px; }
+    .winner-banner .dual-logos .logo-x { width: 22px; height: 22px; font-size: 12px; margin: 0 -8px; }
+
+    .winner-kicker {
+      font-family: var(--font-ufc);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 5px;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      margin: 12px 0 4px;
+    }
+
+    .winner-name {
+      font-family: var(--font-ufc);
+      font-size: 74px;
+      font-weight: 800;
+      line-height: 0.94;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.8);
+    }
+
+    .winner-method {
+      display: inline-block;
+      margin-top: 12px;
+      font-family: var(--font-ufc);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 5px 24px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+      color: #06090e;
+    }
+
+    /* ================= VISTA PANEL DE CONTROL ================= */
+    .ctrl-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      background: rgba(10, 14, 21, 0.95);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .ctrl-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ctrl-brand .logo-circle { width: 34px; height: 34px; }
+    .ctrl-brand .logo-x { width: 16px; height: 16px; font-size: 9px; margin: 0 -6px; }
+    .ctrl-brand span {
+      font-family: var(--font-ufc);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+
+    .ctrl-header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .audio-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #121a24;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+
+    .audio-pill button {
+      background: none;
+      border: none;
+      color: var(--gold-light);
+      font-family: var(--font-ufc);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    .audio-pill input[type="range"] { width: 68px; accent-color: var(--gold); }
+
+    .sync-pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: var(--gold-light);
+    }
+
+    .ctrl-grid {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 1024px) {
+      .ctrl-grid { grid-template-columns: 1fr; }
+    }
+
+    .box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .box-title {
+      font-family: var(--font-ufc);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 6px;
+    }
+
+    .timer-display-box {
+      background: #06090d;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .ctrl-round-tag {
+      font-family: var(--font-ufc);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: var(--gold-light);
+      text-transform: uppercase;
+    }
+
+    .ctrl-clock-big {
+      font-family: var(--font-num);
+      font-size: 68px;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0;
+    }
+
+    .ctrl-clock-big.warn-10 { color: #ff4d4d; }
+    .ctrl-clock-big.is-rest { color: var(--gold-light); }
+
+    .btn-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn {
+      font-family: var(--font-ufc);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 10px 16px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #17212e;
+      color: var(--white);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .btn:hover { border-color: var(--gold-light); background: #202e40; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-green { background: #15803d; border-color: #22c55e; }
+    .btn-green:hover { background: #16a34a; }
+    .btn-amber { background: #b45309; border-color: #f59e0b; }
+    .btn-amber:hover { background: #d97706; }
+    .btn-red { background: #991b1b; border-color: #ef4444; }
+    .btn-red:hover { background: #b91c1c; }
+    .btn-blue { background: #1d4ed8; border-color: #3b82f6; }
+    .btn-blue:hover { background: #2563eb; }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #06090e;
+      border: none;
+    }
+    .btn-gold:hover { filter: brightness(1.08); }
+    .btn-active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #06090e;
+      border-color: var(--gold-light);
+    }
+
+    .btn-sm { font-size: 13px; padding: 6px 11px; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .inp, .sel {
+      background: #070a0f;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--white);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: var(--font-sans);
+      outline: none;
+      width: 100%;
+    }
+    .inp:focus, .sel:focus { border-color: var(--gold); }
+
+    .fighter-ctrl-box {
+      border-radius: 10px;
+      padding: 12px;
+      background: #070b11;
+    }
+    .fighter-ctrl-box.left { border: 1.5px solid var(--left-color); }
+    .fighter-ctrl-box.right { border: 1.5px solid var(--right-color); }
+
+    .fighter-ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-family: var(--font-ufc);
+      font-size: 19px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .stats-editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 110px 1fr;
+      gap: 6px 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .stats-editor-label {
+      font-family: var(--font-ufc);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      text-align: center;
+    }
+
+    .hint-bar {
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .hint-bar kbd {
+      background: #1b2634;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      padding: 1px 6px;
+      color: #e2e8f0;
+      font-family: monospace;
+    }
+
+    .span-full { grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. SELECTOR DE VISTA -->
+  <div id="viewLauncher" class="launcher hidden">
+    <div class="dual-logos">
+      <img src="piscoteka.png" alt="La Piscoteka" class="logo-circle logo-pisco" />
+      <span class="logo-x">×</span>
+      <img src="minga.png" alt="Minga Club" class="logo-circle logo-minga" />
+    </div>
+    <div class="launcher-kicker">Transmisión en vivo • Kick</div>
+    <h1 class="launcher-title">Enano Maldito vs Patito Comedia</h1>
+    <p class="launcher-sub">Sistema de overlay estilo UFC con franja de rounds/reloj, tabla comparativa Tale of the Tape, sonidos de campana y control en tiempo real para OBS.</p>
+    <div class="launcher-grid">
+      <a href="?view=control" class="launch-card">
+        <span class="tag-pill">PC PRODUCCIÓN</span>
+        <h3>Panel de Control</h3>
+        <p>Controla el reloj, rounds, campana, estadísticas, KD y qué capa mostrar en el directo.</p>
+      </a>
+      <a href="?view=obs" class="launch-card">
+        <span class="tag-pill">1920 × 1080</span>
+        <h3>Capa OBS Studio</h3>
+        <p>Fondo 100% transparente con la franja UFC, tabla de estadísticas y cartel de ganador.</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- 2. VISTA OBS (1920×1080 TRANSPARENTE) -->
+  <div id="viewObs" class="obs-root hidden">
+    <!-- A. Tabla Tale of the Tape -->
+    <section id="obsTape" class="tape-overlay is-hidden">
+      <div class="tape-header">
+        <div class="tape-header-side left" id="tapeCornerLeftLabel">Esquina Roja</div>
+        <div class="tape-brand-center">
+          <div class="dual-logos">
+            <img src="piscoteka.png" alt="La Piscoteka" class="logo-circle logo-pisco" />
+            <span class="logo-x">×</span>
+            <img src="minga.png" alt="Minga Club" class="logo-circle logo-minga" />
+          </div>
+          <div class="tape-title">Tale of the Tape • Cara a Cara</div>
+        </div>
+        <div class="tape-header-side right" id="tapeCornerRightLabel">Esquina Azul</div>
+      </div>
+
+      <div class="tape-body">
+        <!-- Peleador Izquierdo -->
+        <div class="fighter-card left">
+          <div class="fighter-photo-wrap">
+            <img id="tapeImgLeft" src="enano_maldito.png" alt="Enano Maldito" class="fighter-photo left-offset" />
+          </div>
+          <div class="fighter-plate">
+            <div class="fighter-nick" id="tapeNickLeft">La Pesadilla</div>
+            <div class="fighter-fullname" id="tapeNameLeft">Enano Maldito</div>
+            <div class="fighter-record-pill" id="tapeRecLeft">0 - 0 - 0</div>
+          </div>
+        </div>
+
+        <!-- Tabla Central -->
+        <div class="stats-table" id="tapeStatsTable"></div>
+
+        <!-- Peleador Derecho -->
+        <div class="fighter-card right">
+          <div class="fighter-photo-wrap">
+            <img id="tapeImgRight" src="patito_comedia.png" alt="Patito Comedia" class="fighter-photo right-offset" />
+          </div>
+          <div class="fighter-plate">
+            <div class="fighter-nick" id="tapeNickRight">El Humorista</div>
+            <div class="fighter-fullname" id="tapeNameRight">Patito Comedia</div>
+            <div class="fighter-record-pill" id="tapeRecRight">0 - 0 - 0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- B. Cartel de Ganador -->
+    <section id="obsWinner" class="winner-banner is-hidden">
+      <div class="dual-logos">
+        <img src="piscoteka.png" alt="La Piscoteka" class="logo-circle logo-pisco" />
+        <span class="logo-x">×</span>
+        <img src="minga.png" alt="Minga Club" class="logo-circle logo-minga" />
+      </div>
+      <div class="winner-kicker" id="obsWinnerKicker">Ganador Oficial</div>
+      <div class="winner-name" id="obsWinnerName">Enano Maldito</div>
+      <div class="winner-method" id="obsWinnerMethod">K.O. • Round 1</div>
+    </section>
+
+    <!-- C. Franja Tipo UFC -->
+    <section id="obsBar" class="ufc-bar-wrap pos-bottom">
+      <div class="ufc-top-tag" id="obsTopTag">
+        <span id="obsEventTag">Pelea Estelar</span>
+        <span class="sep">•</span>
+        <span id="obsWeightClass">Peso Libre • 3×2:00</span>
+      </div>
+
+      <div class="ufc-main-bar">
+        <div class="ufc-fighter-wing left">
+          <div class="wing-badges" id="obsBadgesLeft"></div>
+          <div class="wing-info">
+            <span class="wing-corner-label" id="obsCornerLeft">Esquina Roja</span>
+            <span class="wing-name" id="obsNameLeft">Enano Maldito</span>
+            <span class="wing-sub" id="obsSubLeft">0-0-0 • La Pesadilla</span>
+          </div>
+          <div class="wing-accent-strip"></div>
+        </div>
+
+        <div class="ufc-center-hub">
+          <div class="dual-logos">
+            <img src="piscoteka.png" alt="La Piscoteka" class="logo-circle logo-pisco" />
+            <span class="logo-x">×</span>
+            <img src="minga.png" alt="Minga Club" class="logo-circle logo-minga" />
+          </div>
+          <div class="clock-stack">
+            <span class="round-label" id="obsRoundText">ROUND 1 / 3</span>
+            <span class="clock-digits" id="obsClock">02:00</span>
+            <span class="phase-pill" id="obsPhasePill">EN VIVO</span>
+          </div>
+        </div>
+
+        <div class="ufc-fighter-wing right">
+          <div class="wing-accent-strip"></div>
+          <div class="wing-info">
+            <span class="wing-corner-label" id="obsCornerRight">Esquina Azul</span>
+            <span class="wing-name" id="obsNameRight">Patito Comedia</span>
+            <span class="wing-sub" id="obsSubRight">0-0-0 • El Humorista</span>
+          </div>
+          <div class="wing-badges" id="obsBadgesRight"></div>
+        </div>
+      </div>
+
+      <div class="ufc-sub-ticker" id="obsSubTicker">
+        <strong id="obsRefText">Árbitro: Murci</strong>
+        <span>|</span>
+        <span id="obsTickerText">EN VIVO POR KICK • @LAPISCOTEKAOFICIAL × MINGA CLUB</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- 3. VISTA PANEL DE CONTROL (PC) -->
+  <div id="viewControl" class="hidden">
+    <header class="ctrl-header">
+      <div class="ctrl-brand">
+        <div class="dual-logos">
+          <img src="piscoteka.png" alt="LP" class="logo-circle logo-pisco" />
+          <span class="logo-x">×</span>
+          <img src="minga.png" alt="Minga" class="logo-circle logo-minga" />
+        </div>
+        <span>Control de Pelea • UFC Overlay</span>
+      </div>
+      <div class="ctrl-header-right">
+        <div class="audio-pill">
+          <button type="button" id="btnMute">SONIDO ON</button>
+          <input type="range" id="volSlider" min="0" max="100" value="55" />
+        </div>
+        <span class="sync-pill" id="syncPill">SYNC LOCAL ACTIVA</span>
+      </div>
+    </header>
+
+    <main class="ctrl-grid">
+      <!-- COLUMNA IZQUIERDA: RELOJ, ROUNDS Y CAPAS -->
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <section class="box">
+          <div class="box-title">
+            <span>Reloj y Control de Rounds</span>
+            <span id="ctrlPhaseTag" style="color:#86efac;">PELEA</span>
+          </div>
+
+          <div class="timer-display-box">
+            <div class="ctrl-round-tag" id="ctrlRoundText">ROUND 1 / 3 • EN VIVO</div>
+            <div class="ctrl-clock-big" id="ctrlClock">02:00</div>
+            <div class="btn-grid" style="margin-top: 10px;">
+              <button type="button" class="btn btn-green" id="btnToggleTimer">Iniciar (Espacio)</button>
+              <button type="button" class="btn" id="btnResetRound">Reiniciar Round</button>
+              <button type="button" class="btn btn-amber" id="btnStartRest">Ir a Descanso</button>
+            </div>
+          </div>
+
+          <div class="btn-grid" style="margin-bottom: 12px;">
+            <button type="button" class="btn btn-sm" id="btnRoundPrev">◀ Round -</button>
+            <button type="button" class="btn btn-sm" id="btnRoundNext">Round + ▶</button>
+            <button type="button" class="btn btn-sm" id="btnMinus10">-10s</button>
+            <button type="button" class="btn btn-sm" id="btnPlus10">+10s</button>
+            <button type="button" class="btn btn-sm btn-gold" id="btnBell">🔔 Campana (B)</button>
+            <button type="button" class="btn btn-sm" id="btnClapper">Clapper 10s</button>
+          </div>
+
+          <div class="row-3">
+            <div class="field">
+              <label>Rounds totales</label>
+              <select class="sel" id="inpTotalRounds">
+                <option value="1">1 Round</option>
+                <option value="3" selected>3 Rounds</option>
+                <option value="5">5 Rounds</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Duración Round (seg)</label>
+              <input type="number" class="inp" id="inpRoundSec" min="15" max="600" value="120" />
+            </div>
+            <div class="field">
+              <label>Descanso (seg)</label>
+              <input type="number" class="inp" id="inpRestSec" min="10" max="300" value="60" />
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <button type="button" class="btn btn-sm" id="btnApplyClockCfg">Aplicar tiempos</button>
+          </div>
+        </section>
+
+        <!-- CAPAS VISIBLES EN OBS -->
+        <section class="box">
+          <div class="box-title"><span>Qué mostrar en OBS (1920×1080)</span></div>
+          <div class="row-2" style="margin-bottom: 10px;">
+            <button type="button" class="btn btn-active" id="btnToggleBar">Franja UFC: ON (F)</button>
+            <button type="button" class="btn" id="btnToggleTape">Estadísticas: OFF (T)</button>
+          </div>
+          <div class="row-3" style="margin-bottom: 12px;">
+            <button type="button" class="btn btn-sm" id="btnTogglePos">Posición: Abajo</button>
+            <button type="button" class="btn btn-sm btn-active" id="btnToggleKD">Badges KD/-1: ON</button>
+            <button type="button" class="btn btn-sm btn-active" id="btnToggleTicker">Huincha inf.: ON</button>
+          </div>
+          <div class="row-2">
+            <button type="button" class="btn btn-sm" id="btnSwapCorners">⇄ Invertir Esquinas (Roja ↔ Azul)</button>
+            <button type="button" class="btn btn-sm" id="btnToggleWinner">Cartel Ganador: OFF</button>
+          </div>
+          <div class="hint-bar">
+            Atajos: <kbd>Espacio</kbd> Reloj • <kbd>F</kbd> Franja • <kbd>T</kbd> Tabla • <kbd>B</kbd> Campana • <kbd>R</kbd> Reiniciar round
+          </div>
+        </section>
+
+        <!-- CONTADORES KD / DEDUCCIONES Y GANADOR -->
+        <section class="box">
+          <div class="box-title"><span>Eventos en Vivo y Ganador</span></div>
+          <div class="row-2" style="margin-bottom: 14px;">
+            <div class="fighter-ctrl-box left">
+              <div class="fighter-ctrl-head">
+                <span id="ctrlNameLeft">Enano Maldito</span>
+              </div>
+              <div class="row-2" style="gap:6px;">
+                <button type="button" class="btn btn-sm" id="btnKdLeftPlus">+1 KD</button>
+                <button type="button" class="btn btn-sm" id="btnKdLeftMinus">-1 KD</button>
+                <button type="button" class="btn btn-sm btn-red" id="btnDedLeftPlus">-1 Pto</button>
+                <button type="button" class="btn btn-sm" id="btnDedLeftReset">Limpiar</button>
+              </div>
+            </div>
+            <div class="fighter-ctrl-box right">
+              <div class="fighter-ctrl-head">
+                <span id="ctrlNameRight">Patito Comedia</span>
+              </div>
+              <div class="row-2" style="gap:6px;">
+                <button type="button" class="btn btn-sm" id="btnKdRightPlus">+1 KD</button>
+                <button type="button" class="btn btn-sm" id="btnKdRightMinus">-1 KD</button>
+                <button type="button" class="btn btn-sm btn-red" id="btnDedRightPlus">-1 Pto</button>
+                <button type="button" class="btn btn-sm" id="btnDedRightReset">Limpiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row-3">
+            <div class="field">
+              <label>Resultado</label>
+              <select class="sel" id="selWinnerSide">
+                <option value="left">Enano Maldito</option>
+                <option value="right">Patito Comedia</option>
+                <option value="draw">Empate Oficial</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Método</label>
+              <select class="sel" id="selWinnerMethod">
+                <option value="K.O.">K.O.</option>
+                <option value="TKO">TKO</option>
+                <option value="DECISIÓN UNÁNIME">Decisión Unánime</option>
+                <option value="DECISIÓN DIVIDIDA">Decisión Dividida</option>
+                <option value="DESCALIFICACIÓN">Descalificación</option>
+                <option value="ABANDONO">Abandono</option>
+                <option value="SIN RESULTADO">Sin Resultado</option>
+              </select>
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-gold" id="btnAnnounceWinner">Anunciar</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- COLUMNA DERECHA: TEXTOS DE FRANJA Y EDITOR TALE OF THE TAPE -->
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <section class="box">
+          <div class="box-title"><span>Textos de la Franja UFC</span></div>
+          <div class="row-2">
+            <div class="field">
+              <label>Etiqueta Evento</label>
+              <input type="text" class="inp" id="inpEventTag" value="Pelea Estelar" />
+            </div>
+            <div class="field">
+              <label>Categoría / Formato</label>
+              <input type="text" class="inp" id="inpWeightClass" value="Peso Libre • 3×2:00" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Árbitro</label>
+              <input type="text" class="inp" id="inpRefText" value="Árbitro: Murci" />
+            </div>
+            <div class="field">
+              <label>Huincha / Auspicio</label>
+              <input type="text" class="inp" id="inpTickerText" value="EN VIVO POR KICK • @LAPISCOTEKAOFICIAL × MINGA CLUB" />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-sm" id="btnFlipLeft">Espejo foto izq.</button>
+              <button type="button" class="btn btn-sm" id="btnFlipRight">Espejo foto der.</button>
+            </div>
+            <button type="button" class="btn btn-gold btn-sm" id="btnSaveTexts">Guardar textos</button>
+          </div>
+        </section>
+
+        <section class="box">
+          <div class="box-title">
+            <span>Editor de Estadísticas (Tale of the Tape)</span>
+            <button type="button" class="btn btn-gold btn-sm" id="btnSaveStats">Guardar y Actualizar</button>
+          </div>
+
+          <div class="stats-editor-grid">
+            <input class="inp" id="edit_left_name" placeholder="Nombre izq." />
+            <div class="stats-editor-label">Nombre</div>
+            <input class="inp" id="edit_right_name" placeholder="Nombre der." />
+
+            <input class="inp" id="edit_left_nick" placeholder="Apodo izq." />
+            <div class="stats-editor-label">Apodo</div>
+            <input class="inp" id="edit_right_nick" placeholder="Apodo der." />
+
+            <input class="inp" id="edit_left_record" placeholder="0 - 0 - 0" />
+            <div class="stats-editor-label">Récord</div>
+            <input class="inp" id="edit_right_record" placeholder="0 - 0 - 0" />
+
+            <input class="inp" id="edit_left_age" placeholder="Ej. 28" />
+            <div class="stats-editor-label">Edad</div>
+            <input class="inp" id="edit_right_age" placeholder="Ej. 26" />
+
+            <input class="inp" id="edit_left_height" placeholder="Ej. 1.20 m" />
+            <div class="stats-editor-label">Altura</div>
+            <input class="inp" id="edit_right_height" placeholder="Ej. 1.22 m" />
+
+            <input class="inp" id="edit_left_weight" placeholder="Ej. 50 kg" />
+            <div class="stats-editor-label">Peso</div>
+            <input class="inp" id="edit_right_weight" placeholder="Ej. 52 kg" />
+
+            <input class="inp" id="edit_left_reach" placeholder="Ej. 118 cm" />
+            <div class="stats-editor-label">Alcance</div>
+            <input class="inp" id="edit_right_reach" placeholder="Ej. 120 cm" />
+
+            <input class="inp" id="edit_left_kos" placeholder="Ej. 0" />
+            <div class="stats-editor-label">K.O.s</div>
+            <input class="inp" id="edit_right_kos" placeholder="Ej. 0" />
+
+            <input class="inp" id="edit_left_style" placeholder="Ej. Pegador" />
+            <div class="stats-editor-label">Estilo</div>
+            <input class="inp" id="edit_right_style" placeholder="Ej. Contragolpe" />
+
+            <input class="inp" id="edit_left_streak" placeholder="Ej. Debut" />
+            <div class="stats-editor-label">Racha</div>
+            <input class="inp" id="edit_right_streak" placeholder="Ej. Debut" />
+
+            <input class="inp" id="edit_left_extra" placeholder="Especialidad" />
+            <div class="stats-editor-label">Especialidad</div>
+            <input class="inp" id="edit_right_extra" placeholder="Especialidad" />
+          </div>
+
+          <p style="font-size:11px; color:var(--muted); line-height:1.4;">
+            Tip: Al escribir números en Altura, Peso, Alcance, Edad o K.O.s, la barra inferior se ajusta sola y resalta al peleador con ventaja en esa estadística.
+          </p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Si quieres sincronizar entre PC distintos o con OBS en la nube, pega la misma URL de tu Firebase
+    // (se guarda en /pelea.json para no chocar con /ruleta.json).
+    const FIREBASE_DB_URL = "";
+
+    const STORAGE_KEY = "piscoteka_minga_pelea_v1";
+    const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("piscoteka_minga_pelea_ch") : null;
+
+    const DEFAULT_STATE = {
+      showBar: true,
+      barPos: "bottom",
+      showTape: false,
+      showWinner: false,
+      showKD: true,
+      showSubTicker: true,
+      swapCorners: false,
+      flipLeft: false,
+      flipRight: false,
+      eventTag: "Pelea Estelar",
+      weightClass: "Peso Libre • 3×2:00",
+      referee: "Árbitro: Murci",
+      tickerText: "EN VIVO POR KICK • @LAPISCOTEKAOFICIAL × MINGA CLUB",
+      round: 1,
+      totalRounds: 3,
+      phase: "fight", // "fight" | "rest" | "ended"
+      roundDurationSec: 120,
+      restDurationSec: 60,
+      timer: {
+        running: false,
+        remainingMs: 120000,
+        endTime: null
+      },
+      winner: {
+        side: "left",
+        method: "K.O."
+      },
+      fighters: {
+        left: {
+          name: "Enano Maldito",
+          nick: "La Pesadilla",
+          photo: "enano_maldito.png",
+          record: "0 - 0 - 0",
+          age: "28",
+          height: "1.20 m",
+          weight: "50 kg",
+          reach: "118 cm",
+          kos: "0",
+          style: "Pegador",
+          streak: "Debut",
+          extra: "Mano pesada",
+          kd: 0,
+          ded: 0
+        },
+        right: {
+          name: "Patito Comedia",
+          nick: "El Humorista",
+          photo: "patito_comedia.png",
+          record: "0 - 0 - 0",
+          age: "27",
+          height: "1.22 m",
+          weight: "52 kg",
+          reach: "120 cm",
+          kos: "0",
+          style: "Contragolpe",
+          streak: "Debut",
+          extra: "Juego de pies",
+          kd: 0,
+          ded: 0
+        }
+      },
+      updatedAt: Date.now()
+    };
+
+    let state = clone(DEFAULT_STATE);
+    let lastTenSecKey = null;
+    let lastEndBellKey = null;
+
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function parseMetric(val) {
+      if (val == null) return null;
+      const m = String(val).replace(",", ".").match(/-?\d+(\.\d+)?/);
+      return m ? parseFloat(m[0]) : null;
+    }
+
+    function formatClock(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const ss = String(totalSec % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function getCurrentRemainingMs() {
+      if (state.timer.running && state.timer.endTime) {
+        return Math.max(0, state.timer.endTime - Date.now());
+      }
+      return Math.max(0, state.timer.remainingMs || 0);
+    }
+
+    // --- VISTAS ---
+    const params = new URLSearchParams(window.location.search);
+    const view = params.get("view") || "launcher";
+
+    if (view === "control") {
+      document.getElementById("viewControl").classList.remove("hidden");
+    } else if (view === "obs") {
+      document.body.classList.add("mode-obs");
+      document.getElementById("viewObs").classList.remove("hidden");
+    } else {
+      document.getElementById("viewLauncher").classList.remove("hidden");
+    }
+
+    // --- MOTOR DE AUDIO (BOXEO/UFC) CON COMPRESOR ---
+    const FightAudio = (() => {
+      let ctx = null, comp = null, gainMaster = null, noiseBuf = null;
+      let muted = false;
+      let volume = 0.55;
+
+      function ensure() {
+        if (view === "obs") return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          comp = ctx.createDynamicsCompressor();
+          comp.threshold.setValueAtTime(-16, ctx.currentTime);
+          comp.ratio.setValueAtTime(10, ctx.currentTime);
+          gainMaster = ctx.createGain();
+          gainMaster.gain.setValueAtTime(muted ? 0 : volume, ctx.currentTime);
+          comp.connect(gainMaster);
+          gainMaster.connect(ctx.destination);
+
+          const len = Math.floor(ctx.sampleRate * 0.045);
+          noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const d = noiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+          }
+        }
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function strikeBell(startTime, audio) {
+        const freqs = [432, 864, 1218, 1740, 2290];
+        const amps = [0.28, 0.22, 0.14, 0.08, 0.05];
+        freqs.forEach((f, idx) => {
+          const osc = audio.createOscillator();
+          const g = audio.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, startTime);
+          g.gain.setValueAtTime(0.0001, startTime);
+          g.gain.linearRampToValueAtTime(amps[idx], startTime + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, startTime + (idx === 0 ? 1.35 : 0.72));
+          osc.connect(g);
+          g.connect(comp);
+          osc.start(startTime);
+          osc.stop(startTime + 1.4);
+        });
+      }
+
+      function bell(hits = 1) {
+        if (muted || view === "obs") return;
+        const audio = ensure();
+        if (!audio) return;
+        const t = audio.currentTime + 0.02;
+        for (let i = 0; i < hits; i++) {
+          strikeBell(t + i * 0.36, audio);
+        }
+      }
+
+      function clapper10() {
+        if (muted || view === "obs") return;
+        const audio = ensure();
+        if (!audio) return;
+        const t = audio.currentTime + 0.02;
+        for (let i = 0; i < 3; i++) {
+          const s = audio.createBufferSource();
+          s.buffer = noiseBuf;
+          const bp = audio.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(1150, t + i * 0.14);
+          bp.Q.setValueAtTime(3.2, t + i * 0.14);
+          const g = audio.createGain();
+          g.gain.setValueAtTime(0.55, t + i * 0.14);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.14 + 0.045);
+          s.connect(bp);
+          bp.connect(g);
+          g.connect(comp);
+          s.start(t + i * 0.14);
+        }
+      }
+
+      function setVol(v) {
+        volume = Math.max(0, Math.min(1, v / 100));
+        if (ctx && gainMaster) gainMaster.gain.setTargetAtTime(muted ? 0 : volume, ctx.currentTime, 0.02);
+      }
+
+      function toggleMute() {
+        muted = !muted;
+        ensure();
+        if (ctx && gainMaster) gainMaster.gain.setTargetAtTime(muted ? 0 : volume, ctx.currentTime, 0.02);
+        return muted;
+      }
+
+      return { ensure, bell, clapper10, setVol, toggleMute };
+    })();
+
+    // --- SINCRONIZACIÓN ---
+    const syncPill = document.getElementById("syncPill");
+
+    async function pushState() {
+      state.updatedAt = Date.now();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (channel) channel.postMessage(state);
+      if (FIREBASE_DB_URL) {
+        try {
+          await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/pelea.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state)
+          });
+          if (syncPill) syncPill.textContent = "NUBE CONECTADA";
+        } catch (err) {
+          if (syncPill) syncPill.textContent = "ERROR DE RED";
+        }
+      }
+      renderAll();
+    }
+
+    function applyIncoming(incoming) {
+      if (!incoming || typeof incoming !== "object") return;
+      state = {
+        ...clone(DEFAULT_STATE),
+        ...incoming,
+        timer: { ...DEFAULT_STATE.timer, ...(incoming.timer || {}) },
+        winner: { ...DEFAULT_STATE.winner, ...(incoming.winner || {}) },
+        fighters: {
+          left: { ...DEFAULT_STATE.fighters.left, ...(incoming.fighters?.left || {}) },
+          right: { ...DEFAULT_STATE.fighters.right, ...(incoming.fighters?.right || {}) }
+        }
+      };
+      renderAll();
+    }
+
+    if (channel) channel.onmessage = (ev) => applyIncoming(ev.data);
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === STORAGE_KEY && ev.newValue) {
+        try { applyIncoming(JSON.parse(ev.newValue)); } catch (e) {}
+      }
+    });
+
+    if (FIREBASE_DB_URL) {
+      if (syncPill) syncPill.textContent = "NUBE CONECTADA";
+      setInterval(async () => {
+        if (view === "control") return;
+        try {
+          const res = await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/pelea.json`);
+          const data = await res.json();
+          if (data && data.updatedAt > state.updatedAt) applyIncoming(data);
+        } catch (e) {}
+      }, 750);
+    }
+
+    // --- RENDERIZADO GLOBAL ---
+    function renderAll() {
+      document.body.classList.toggle("corners-swapped", !!state.swapCorners);
+      const leftCornerTxt = state.swapCorners ? "Esquina Azul" : "Esquina Roja";
+      const rightCornerTxt = state.swapCorners ? "Esquina Roja" : "Esquina Azul";
+
+      // 1. OBS BAR
+      const obsBar = document.getElementById("obsBar");
+      if (obsBar) {
+        obsBar.classList.toggle("is-hidden", !state.showBar);
+        obsBar.classList.toggle("pos-bottom", state.barPos !== "top");
+        obsBar.classList.toggle("pos-top", state.barPos === "top");
+      }
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt("obsEventTag", state.eventTag);
+      setTxt("obsWeightClass", state.weightClass);
+      setTxt("obsRefText", state.referee);
+      setTxt("obsTickerText", state.tickerText);
+      const obsSubTicker = document.getElementById("obsSubTicker");
+      if (obsSubTicker) obsSubTicker.classList.toggle("hidden", !state.showSubTicker);
+
+      setTxt("obsCornerLeft", leftCornerTxt);
+      setTxt("obsCornerRight", rightCornerTxt);
+      setTxt("obsNameLeft", state.fighters.left.name);
+      setTxt("obsNameRight", state.fighters.right.name);
+      setTxt("obsSubLeft", `${state.fighters.left.record} • ${state.fighters.left.nick}`);
+      setTxt("obsSubRight", `${state.fighters.right.record} • ${state.fighters.right.nick}`);
+
+      const renderBadges = (id, f) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!state.showKD) { el.innerHTML = ""; return; }
+        let html = "";
+        if (f.kd > 0) html += `<span class="stat-chip chip-kd">KD ×${f.kd}</span>`;
+        if (f.ded > 0) html += `<span class="stat-chip chip-ded">-${f.ded} PTO</span>`;
+        el.innerHTML = html;
+      };
+      renderBadges("obsBadgesLeft", state.fighters.left);
+      renderBadges("obsBadgesRight", state.fighters.right);
+
+      // 2. OBS TALE OF THE TAPE
+      const obsTape = document.getElementById("obsTape");
+      if (obsTape) obsTape.classList.toggle("is-hidden", !state.showTape);
+
+      setTxt("tapeCornerLeftLabel", leftCornerTxt);
+      setTxt("tapeCornerRightLabel", rightCornerTxt);
+      setTxt("tapeNickLeft", state.fighters.left.nick);
+      setTxt("tapeNameLeft", state.fighters.left.name);
+      setTxt("tapeRecLeft", state.fighters.left.record);
+      setTxt("tapeNickRight", state.fighters.right.nick);
+      setTxt("tapeNameRight", state.fighters.right.name);
+      setTxt("tapeRecRight", state.fighters.right.record);
+
+      const imgL = document.getElementById("tapeImgLeft");
+      const imgR = document.getElementById("tapeImgRight");
+      if (imgL) {
+        if (imgL.getAttribute("src") !== state.fighters.left.photo) imgL.src = state.fighters.left.photo;
+        imgL.classList.toggle("mirrored", !!state.flipLeft);
+      }
+      if (imgR) {
+        if (imgR.getAttribute("src") !== state.fighters.right.photo) imgR.src = state.fighters.right.photo;
+        imgR.classList.toggle("mirrored", !!state.flipRight);
+      }
+
+      const table = document.getElementById("tapeStatsTable");
+      if (table) {
+        const rows = [
+          { label: "Récord",       k: "record", numeric: false, isRec: true },
+          { label: "Edad",         k: "age",    numeric: true },
+          { label: "Altura",       k: "height", numeric: true },
+          { label: "Peso",         k: "weight", numeric: true },
+          { label: "Alcance",      k: "reach",  numeric: true },
+          { label: "K.O.s",        k: "kos",    numeric: true },
+          { label: "Estilo",       k: "style",  numeric: false },
+          { label: "Racha",        k: "streak", numeric: false },
+          { label: "Especialidad", k: "extra",  numeric: false }
+        ];
+
+        table.innerHTML = rows.map(r => {
+          const vl = state.fighters.left[r.k] || "—";
+          const vr = state.fighters.right[r.k] || "—";
+          let wL = 0, wR = 0, edgeL = "", edgeR = "";
+          if (r.numeric) {
+            const nl = parseMetric(vl);
+            const nr = parseMetric(vr);
+            if (nl !== null && nr !== null && (nl > 0 || nr > 0)) {
+              const maxV = Math.max(nl, nr, 1);
+              wL = Math.round((nl / maxV) * 44);
+              wR = Math.round((nr / maxV) * 44);
+              if (nl > nr) edgeL = "edge-left";
+              if (nr > nl) edgeR = "edge-right";
+            }
+          }
+          const smallCls = r.numeric || r.isRec ? "" : "text-small";
+          return `
+            <div class="stat-row ${r.isRec ? "is-record" : ""}">
+              <div class="stat-val left ${smallCls} ${edgeL}">${escapeHtml(vl)}</div>
+              <div class="stat-label">${escapeHtml(r.label)}</div>
+              <div class="stat-val right ${smallCls} ${edgeR}">${escapeHtml(vr)}</div>
+              ${r.numeric ? `<div class="stat-bar-left" style="width:${wL}%"></div><div class="stat-bar-right" style="width:${wR}%"></div>` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 3. OBS WINNER BANNER
+      const obsWin = document.getElementById("obsWinner");
+      if (obsWin) obsWin.classList.toggle("is-hidden", !state.showWinner);
+      if (state.winner.side === "draw") {
+        setTxt("obsWinnerKicker", "Resultado Oficial");
+        setTxt("obsWinnerName", "Empate");
+        setTxt("obsWinnerMethod", state.winner.method);
+      } else {
+        const wFighter = state.fighters[state.winner.side] || state.fighters.left;
+        setTxt("obsWinnerKicker", "Ganador Oficial");
+        setTxt("obsWinnerName", wFighter.name);
+        setTxt("obsWinnerMethod", `${state.winner.method} • ROUND ${state.round}`);
+      }
+
+      // 4. CONTROL PANEL STATES
+      if (view === "control") {
+        setTxt("ctrlNameLeft", state.fighters.left.name);
+        setTxt("ctrlNameRight", state.fighters.right.name);
+
+        const selW = document.getElementById("selWinnerSide");
+        if (selW) {
+          selW.options[0].text = state.fighters.left.name;
+          selW.options[1].text = state.fighters.right.name;
+          selW.value = state.winner.side;
+        }
+        const selM = document.getElementById("selWinnerMethod");
+        if (selM) selM.value = state.winner.method;
+
+        const btnBar = document.getElementById("btnToggleBar");
+        if (btnBar) {
+          btnBar.textContent = `Franja UFC: ${state.showBar ? "ON" : "OFF"} (F)`;
+          btnBar.classList.toggle("btn-active", state.showBar);
+        }
+        const btnTape = document.getElementById("btnToggleTape");
+        if (btnTape) {
+          btnTape.textContent = `Estadísticas: ${state.showTape ? "ON" : "OFF"} (T)`;
+          btnTape.classList.toggle("btn-active", state.showTape);
+        }
+        const btnWin = document.getElementById("btnToggleWinner");
+        if (btnWin) {
+          btnWin.textContent = `Cartel Ganador: ${state.showWinner ? "ON" : "OFF"}`;
+          btnWin.classList.toggle("btn-active", state.showWinner);
+        }
+        const btnPos = document.getElementById("btnTogglePos");
+        if (btnPos) btnPos.textContent = `Posición: ${state.barPos === "top" ? "Arriba" : "Abajo"}`;
+        const btnKD = document.getElementById("btnToggleKD");
+        if (btnKD) {
+          btnKD.textContent = `Badges KD/-1: ${state.showKD ? "ON" : "OFF"}`;
+          btnKD.classList.toggle("btn-active", state.showKD);
+        }
+        const btnTick = document.getElementById("btnToggleTicker");
+        if (btnTick) {
+          btnTick.textContent = `Huincha inf.: ${state.showSubTicker ? "ON" : "OFF"}`;
+          btnTick.classList.toggle("btn-active", state.showSubTicker);
+        }
+        const btnPlay = document.getElementById("btnToggleTimer");
+        if (btnPlay) {
+          btnPlay.textContent = state.timer.running ? "Pausar (Espacio)" : "Iniciar (Espacio)";
+          btnPlay.classList.toggle("btn-red", state.timer.running);
+          btnPlay.classList.toggle("btn-green", !state.timer.running);
+        }
+      }
+
+      renderClockTick();
+    }
+
+    function renderClockTick() {
+      const rem = getCurrentRemainingMs();
+      const clockStr = formatClock(rem);
+      const secLeft = Math.ceil(rem / 1000);
+      const isRest = state.phase === "rest";
+      const isWarn = !isRest && state.timer.running && secLeft <= 10 && secLeft > 0;
+      const isEnded = rem === 0 && !state.timer.running;
+
+      // Alertas sonoras automáticas solo desde Control Panel
+      if (view === "control" && state.timer.running) {
+        if (!isRest && secLeft === 10) {
+          const key10 = `${state.round}-${state.phase}-${state.timer.endTime}`;
+          if (lastTenSecKey !== key10) {
+            lastTenSecKey = key10;
+            FightAudio.clapper10();
+          }
+        }
+        if (rem <= 0) {
+          const endKey = `${state.round}-${state.phase}-${state.timer.endTime}`;
+          if (lastEndBellKey !== endKey) {
+            lastEndBellKey = endKey;
+            FightAudio.bell(state.phase === "fight" ? 3 : 1);
+            state.timer.running = false;
+            state.timer.remainingMs = 0;
+            state.timer.endTime = null;
+            if (state.phase === "fight") state.phase = "ended";
+            pushState();
+            return;
+          }
+        }
+      }
+
+      const roundTxt = isRest ? "DESCANSO" : `ROUND ${state.round} / ${state.totalRounds}`;
+
+      const obsRound = document.getElementById("obsRoundText");
+      const obsClock = document.getElementById("obsClock");
+      const obsPhase = document.getElementById("obsPhasePill");
+      if (obsRound) obsRound.textContent = roundTxt;
+      if (obsClock) {
+        obsClock.textContent = clockStr;
+        obsClock.classList.toggle("warn-10", isWarn);
+        obsClock.classList.toggle("is-rest", isRest);
+      }
+      if (obsPhase) {
+        obsPhase.className = "phase-pill";
+        if (isRest) {
+          obsPhase.textContent = "PAUSA";
+          obsPhase.classList.add("rest");
+        } else if (isWarn) {
+          obsPhase.textContent = "¡10 SEG!";
+          obsPhase.classList.add("warn");
+        } else if (state.phase === "ended" || (isEnded && rem === 0)) {
+          obsPhase.textContent = "FIN ROUND";
+          obsPhase.classList.add("ended");
+        } else if (!state.timer.running) {
+          obsPhase.textContent = "PAUSADO";
+          obsPhase.classList.add("rest");
+        } else {
+          obsPhase.textContent = state.round === state.totalRounds ? "ÚLTIMO" : "EN VIVO";
+        }
+      }
+
+      const ctrlRound = document.getElementById("ctrlRoundText");
+      const ctrlClock = document.getElementById("ctrlClock");
+      const ctrlPhase = document.getElementById("ctrlPhaseTag");
+      if (ctrlRound) {
+        ctrlRound.textContent = `${roundTxt} • ${state.timer.running ? "CORRIENDO" : "PAUSADO"}`;
+      }
+      if (ctrlClock) {
+        ctrlClock.textContent = clockStr;
+        ctrlClock.classList.toggle("warn-10", isWarn);
+        ctrlClock.classList.toggle("is-rest", isRest);
+      }
+      if (ctrlPhase) {
+        ctrlPhase.textContent = isRest ? "DESCANSO" : (isEnded ? "FIN ROUND" : "PELEA");
+        ctrlPhase.style.color = isRest ? "#fae38c" : (isWarn || isEnded ? "#fca5a5" : "#86efac");
+      }
+    }
+
+    // --- CARGAR VALORES A INPUTS DEL PANEL ---
+    function syncInputsFromState() {
+      if (view !== "control") return;
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setV("inpTotalRounds", state.totalRounds);
+      setV("inpRoundSec", state.roundDurationSec);
+      setV("inpRestSec", state.restDurationSec);
+      setV("inpEventTag", state.eventTag);
+      setV("inpWeightClass", state.weightClass);
+      setV("inpRefText", state.referee);
+      setV("inpTickerText", state.tickerText);
+
+      ["left", "right"].forEach(side => {
+        const f = state.fighters[side];
+        ["name", "nick", "record", "age", "height", "weight", "reach", "kos", "style", "streak", "extra"].forEach(k => {
+          setV(`edit_${side}_${k}`, f[k] ?? "");
+        });
+      });
+    }
+
+    // --- EVENTOS DEL PANEL DE CONTROL ---
+    function toggleTimer() {
+      FightAudio.ensure();
+      if (state.timer.running) {
+        state.timer.remainingMs = getCurrentRemainingMs();
+        state.timer.running = false;
+        state.timer.endTime = null;
+      } else {
+        if (state.phase === "ended") state.phase = "fight";
+        let rem = state.timer.remainingMs;
+        if (rem <= 0) rem = (state.phase === "rest" ? state.restDurationSec : state.roundDurationSec) * 1000;
+        if (rem === state.roundDurationSec * 1000 && state.phase === "fight") {
+          FightAudio.bell(1);
+        }
+        state.timer.remainingMs = rem;
+        state.timer.endTime = Date.now() + rem;
+        state.timer.running = true;
+      }
+      pushState();
+    }
+
+    function resetRound() {
+      state.timer.running = false;
+      state.timer.endTime = null;
+      state.phase = "fight";
+      state.timer.remainingMs = state.roundDurationSec * 1000;
+      lastTenSecKey = null;
+      lastEndBellKey = null;
+      pushState();
+    }
+
+    if (view === "control") {
+      window.addEventListener("pointerdown", () => FightAudio.ensure(), { once: true });
+
+      document.getElementById("btnMute").addEventListener("click", (e) => {
+        const m = FightAudio.toggleMute();
+        e.target.textContent = m ? "SONIDO OFF" : "SONIDO ON";
+        e.target.style.color = m ? "#fca5a5" : "var(--gold-light)";
+      });
+      document.getElementById("volSlider").addEventListener("input", (e) => FightAudio.setVol(Number(e.target.value)));
+
+      document.getElementById("btnToggleTimer").addEventListener("click", toggleTimer);
+      document.getElementById("btnResetRound").addEventListener("click", resetRound);
+      document.getElementById("btnStartRest").addEventListener("click", () => {
+        state.phase = "rest";
+        state.timer.running = true;
+        state.timer.remainingMs = state.restDurationSec * 1000;
+        state.timer.endTime = Date.now() + state.timer.remainingMs;
+        lastEndBellKey = null;
+        pushState();
+      });
+
+      document.getElementById("btnRoundPrev").addEventListener("click", () => {
+        state.round = Math.max(1, state.round - 1);
+        resetRound();
+      });
+      document.getElementById("btnRoundNext").addEventListener("click", () => {
+        state.round = Math.min(state.totalRounds, state.round + 1);
+        resetRound();
+      });
+
+      const nudgeTimer = (deltaSec) => {
+        const base = getCurrentRemainingMs() + deltaSec * 1000;
+        const clamped = Math.max(0, base);
+        state.timer.remainingMs = clamped;
+        if (state.timer.running) state.timer.endTime = Date.now() + clamped;
+        pushState();
+      };
+      document.getElementById("btnMinus10").addEventListener("click", () => nudgeTimer(-10));
+      document.getElementById("btnPlus10").addEventListener("click", () => nudgeTimer(10));
+
+      document.getElementById("btnBell").addEventListener("click", () => FightAudio.bell(2));
+      document.getElementById("btnClapper").addEventListener("click", () => FightAudio.clapper10());
+
+      document.getElementById("btnApplyClockCfg").addEventListener("click", () => {
+        state.totalRounds = Math.max(1, Number(document.getElementById("inpTotalRounds").value) || 3);
+        state.roundDurationSec = Math.max(15, Number(document.getElementById("inpRoundSec").value) || 120);
+        state.restDurationSec = Math.max(10, Number(document.getElementById("inpRestSec").value) || 60);
+        if (state.round > state.totalRounds) state.round = state.totalRounds;
+        resetRound();
+      });
+
+      document.getElementById("btnToggleBar").addEventListener("click", () => { state.showBar = !state.showBar; pushState(); });
+      document.getElementById("btnToggleTape").addEventListener("click", () => { state.showTape = !state.showTape; pushState(); });
+      document.getElementById("btnToggleWinner").addEventListener("click", () => { state.showWinner = !state.showWinner; pushState(); });
+      document.getElementById("btnTogglePos").addEventListener("click", () => { state.barPos = state.barPos === "top" ? "bottom" : "top"; pushState(); });
+      document.getElementById("btnToggleKD").addEventListener("click", () => { state.showKD = !state.showKD; pushState(); });
+      document.getElementById("btnToggleTicker").addEventListener("click", () => { state.showSubTicker = !state.showSubTicker; pushState(); });
+      document.getElementById("btnSwapCorners").addEventListener("click", () => { state.swapCorners = !state.swapCorners; pushState(); });
+
+      document.getElementById("btnFlipLeft").addEventListener("click", () => { state.flipLeft = !state.flipLeft; pushState(); });
+      document.getElementById("btnFlipRight").addEventListener("click", () => { state.flipRight = !state.flipRight; pushState(); });
+
+      const modStat = (side, field, delta) => {
+        state.fighters[side][field] = Math.max(0, (state.fighters[side][field] || 0) + delta);
+        pushState();
+      };
+      document.getElementById("btnKdLeftPlus").addEventListener("click", () => modStat("left", "kd", 1));
+      document.getElementById("btnKdLeftMinus").addEventListener("click", () => modStat("left", "kd", -1));
+      document.getElementById("btnDedLeftPlus").addEventListener("click", () => modStat("left", "ded", 1));
+      document.getElementById("btnDedLeftReset").addEventListener("click", () => { state.fighters.left.kd = 0; state.fighters.left.ded = 0; pushState(); });
+
+      document.getElementById("btnKdRightPlus").addEventListener("click", () => modStat("right", "kd", 1));
+      document.getElementById("btnKdRightMinus").addEventListener("click", () => modStat("right", "kd", -1));
+      document.getElementById("btnDedRightPlus").addEventListener("click", () => modStat("right", "ded", 1));
+      document.getElementById("btnDedRightReset").addEventListener("click", () => { state.fighters.right.kd = 0; state.fighters.right.ded = 0; pushState(); });
+
+      document.getElementById("btnAnnounceWinner").addEventListener("click", () => {
+        state.winner.side = document.getElementById("selWinnerSide").value;
+        state.winner.method = document.getElementById("selWinnerMethod").value;
+        state.showWinner = true;
+        state.showTape = false;
+        state.timer.running = false;
+        state.timer.remainingMs = getCurrentRemainingMs();
+        state.timer.endTime = null;
+        FightAudio.bell(3);
+        pushState();
+      });
+
+      document.getElementById("btnSaveTexts").addEventListener("click", () => {
+        state.eventTag = document.getElementById("inpEventTag").value.trim() || "Pelea Estelar";
+        state.weightClass = document.getElementById("inpWeightClass").value.trim();
+        state.referee = document.getElementById("inpRefText").value.trim();
+        state.tickerText = document.getElementById("inpTickerText").value.trim();
+        pushState();
+      });
+
+      document.getElementById("btnSaveStats").addEventListener("click", () => {
+        ["left", "right"].forEach(side => {
+          ["name", "nick", "record", "age", "height", "weight", "reach", "kos", "style", "streak", "extra"].forEach(k => {
+            const el = document.getElementById(`edit_${side}_${k}`);
+            if (el) state.fighters[side][k] = el.value.trim();
+          });
+        });
+        pushState();
+      });
+
+      // Atajos de teclado (no disparan si estás escribiendo en un input)
+      window.addEventListener("keydown", (e) => {
+        const tag = (e.target.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "select" || tag === "textarea") return;
+        if (e.code === "Space") { e.preventDefault(); toggleTimer(); }
+        if (e.key.toLowerCase() === "f") { state.showBar = !state.showBar; pushState(); }
+        if (e.key.toLowerCase() === "t") { state.showTape = !state.showTape; pushState(); }
+        if (e.key.toLowerCase() === "b") { FightAudio.bell(2); }
+        if (e.key.toLowerCase() === "r") { resetRound(); }
+      });
+    }
+
+    // --- INICIO ---
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) applyIncoming(JSON.parse(saved));
+    } catch (e) {}
+
+    syncInputsFromState();
+    renderAll();
+    setInterval(renderClockTick, 150);
+  </script>
+</body>
+</html>
