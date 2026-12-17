@@ -737,27 +737,137 @@
     .stat-bar-left { right: 50%; background: var(--left-color); opacity: 0.85; }
     .stat-bar-right { left: 50%; background: var(--right-color); opacity: 0.85; }
 
-    /* --- 3. BANNER DE GANADOR --- */
+    /* --- 3. BANNER DE GANADOR CON IMAGEN --- */
     .winner-banner {
+      --win-color: var(--gold);
+      --win-glow: rgba(212, 175, 55, 0.3);
       position: absolute;
       top: 44%;
       left: 50%;
       transform: translate(-50%, -50%) scale(1);
-      width: 980px;
+      width: 1120px;
       background: linear-gradient(165deg, rgba(16, 20, 28, 0.98), rgba(6, 9, 13, 0.99));
       border: 3px solid var(--gold);
       border-radius: 16px;
-      padding: 28px 36px;
-      text-align: center;
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.92), 0 0 48px rgba(212, 175, 55, 0.38);
+      overflow: hidden;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.92), 0 0 48px rgba(212, 175, 55, 0.35), 0 0 64px var(--win-glow);
       z-index: 40;
       transition: opacity 0.38s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .winner-banner.win-left {
+      --win-color: var(--left-color);
+      --win-glow: var(--left-glow);
+    }
+
+    .winner-banner.win-right {
+      --win-color: var(--right-color);
+      --win-glow: var(--right-glow);
+    }
+
+    .winner-banner.is-draw {
+      width: 1180px;
+      --win-color: var(--gold);
+      --win-glow: rgba(212, 175, 55, 0.28);
     }
 
     .winner-banner.is-hidden {
       opacity: 0;
       transform: translate(-50%, -44%) scale(0.92);
       pointer-events: none;
+    }
+
+    .winner-layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      align-items: stretch;
+      min-height: 410px;
+    }
+
+    .winner-banner.is-draw .winner-layout {
+      grid-template-columns: 520px 1fr;
+    }
+
+    .winner-media {
+      position: relative;
+      background: radial-gradient(circle at 50% 38%, var(--win-glow) 0%, #070a0f 75%);
+      border-right: 2px solid rgba(212, 175, 55, 0.45);
+      overflow: hidden;
+    }
+
+    .winner-photo-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 410px;
+      overflow: hidden;
+    }
+
+    .winner-photo-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgba(7, 10, 15, 0.92) 0%, rgba(7, 10, 15, 0.3) 18%, transparent 45%),
+        linear-gradient(to left, rgba(10, 14, 21, 0.55) 0%, transparent 18%);
+      pointer-events: none;
+    }
+
+    .winner-draw-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      height: 100%;
+      min-height: 410px;
+    }
+
+    .winner-draw-slot {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .winner-draw-slot.left {
+      background: radial-gradient(circle at 50% 38%, var(--left-glow) 0%, #070a0f 78%);
+      border-right: 1px solid rgba(212, 175, 55, 0.45);
+    }
+
+    .winner-draw-slot.right {
+      background: radial-gradient(circle at 50% 38%, var(--right-glow) 0%, #070a0f 78%);
+    }
+
+    .winner-draw-slot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(7, 10, 15, 0.9) 0%, rgba(7, 10, 15, 0.25) 18%, transparent 45%);
+      pointer-events: none;
+    }
+
+    .winner-photo {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      width: 108%;
+      height: 108%;
+      object-fit: cover;
+      object-position: 50% 8%;
+      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.88));
+    }
+
+    /* Desplazamiento sutil para limpiar marcas en las esquinas inferiores de las PNG */
+    .winner-photo.left-offset { transform: translateX(-46%) scale(1.07); }
+    .winner-photo.right-offset { transform: translateX(-54%) scale(1.07); }
+    .winner-photo.mirrored.left-offset { transform: translateX(-46%) scale(-1.07, 1.07); }
+    .winner-photo.mirrored.right-offset { transform: translateX(-54%) scale(-1.07, 1.07); }
+
+    .winner-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 36px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(14, 19, 28, 0.94) 0%, rgba(6, 9, 13, 0.99) 100%);
     }
 
     .winner-banner .dual-logos .logo-circle { width: 58px; height: 58px; }
@@ -770,29 +880,56 @@
       letter-spacing: 5px;
       color: var(--gold-light);
       text-transform: uppercase;
-      margin: 12px 0 4px;
+      margin: 14px 0 4px;
+    }
+
+    .winner-corner-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-family: var(--font-ufc);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      padding: 2px 14px;
+      border-radius: 4px;
+      background: var(--win-glow);
+      border: 1px solid var(--win-color);
+      color: #ffffff;
+    }
+
+    .winner-nick {
+      font-family: var(--font-ufc);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-top: 10px;
+      opacity: 0.92;
     }
 
     .winner-name {
       font-family: var(--font-ufc);
-      font-size: 74px;
+      font-size: 68px;
       font-weight: 800;
       line-height: 0.94;
       text-transform: uppercase;
       letter-spacing: 2px;
       color: #ffffff;
-      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.8);
+      margin-top: 4px;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.8), 0 0 22px var(--win-glow);
     }
 
     .winner-method {
       display: inline-block;
-      margin-top: 12px;
+      margin-top: 16px;
       font-family: var(--font-ufc);
       font-size: 24px;
       font-weight: 800;
       letter-spacing: 3px;
       text-transform: uppercase;
-      padding: 5px 24px;
+      padding: 6px 26px;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
       color: #06090e;
@@ -1139,15 +1276,34 @@
     </section>
 
     <!-- B. Cartel de Ganador -->
-    <section id="obsWinner" class="winner-banner is-hidden">
-      <div class="dual-logos">
-        <img src="piscoteka.png" alt="La Piscoteka" class="logo-circle logo-pisco" />
-        <span class="logo-x">×</span>
-        <img src="minga.png" alt="Minga Club" class="logo-circle logo-minga" />
+    <section id="obsWinner" class="winner-banner win-left is-hidden">
+      <div class="winner-layout">
+        <div class="winner-media">
+          <div class="winner-photo-wrap" id="obsWinnerPhotoSingle">
+            <img id="obsWinnerImg" src="enano_maldito.png" alt="Ganador" class="winner-photo left-offset" />
+          </div>
+          <div class="winner-draw-grid hidden" id="obsWinnerPhotoDraw">
+            <div class="winner-draw-slot left">
+              <img id="obsWinnerDrawLeft" src="enano_maldito.png" alt="Enano Maldito" class="winner-photo left-offset" />
+            </div>
+            <div class="winner-draw-slot right">
+              <img id="obsWinnerDrawRight" src="patito_comedia.png" alt="Patito Comedia" class="winner-photo right-offset" />
+            </div>
+          </div>
+        </div>
+        <div class="winner-content">
+          <div class="dual-logos">
+            <img src="piscoteka.png" alt="La Piscoteka" class="logo-circle logo-pisco" />
+            <span class="logo-x">×</span>
+            <img src="minga.png" alt="Minga Club" class="logo-circle logo-minga" />
+          </div>
+          <div class="winner-kicker" id="obsWinnerKicker">Ganador Oficial</div>
+          <div class="winner-corner-tag" id="obsWinnerCorner">Esquina Roja</div>
+          <div class="winner-nick" id="obsWinnerNick">La Pesadilla</div>
+          <div class="winner-name" id="obsWinnerName">Enano Maldito</div>
+          <div class="winner-method" id="obsWinnerMethod">K.O. • Round 1</div>
+        </div>
       </div>
-      <div class="winner-kicker" id="obsWinnerKicker">Ganador Oficial</div>
-      <div class="winner-name" id="obsWinnerName">Enano Maldito</div>
-      <div class="winner-method" id="obsWinnerMethod">K.O. • Round 1</div>
     </section>
 
     <!-- C. Franja Tipo UFC -->
@@ -1820,13 +1976,62 @@
 
       // 3. OBS WINNER BANNER
       const obsWin = document.getElementById("obsWinner");
-      if (obsWin) obsWin.classList.toggle("is-hidden", !state.showWinner);
+      const obsWinSingle = document.getElementById("obsWinnerPhotoSingle");
+      const obsWinDraw = document.getElementById("obsWinnerPhotoDraw");
+      const obsWinImg = document.getElementById("obsWinnerImg");
+      const obsWinDrawL = document.getElementById("obsWinnerDrawLeft");
+      const obsWinDrawR = document.getElementById("obsWinnerDrawRight");
+      const obsWinCorner = document.getElementById("obsWinnerCorner");
+      const obsWinNick = document.getElementById("obsWinnerNick");
+
+      if (obsWin) {
+        obsWin.classList.toggle("is-hidden", !state.showWinner);
+        obsWin.classList.toggle("win-left", state.winner.side === "left");
+        obsWin.classList.toggle("win-right", state.winner.side === "right");
+        obsWin.classList.toggle("is-draw", state.winner.side === "draw");
+      }
+
       if (state.winner.side === "draw") {
+        if (obsWinSingle) obsWinSingle.classList.add("hidden");
+        if (obsWinDraw) obsWinDraw.classList.remove("hidden");
+        if (obsWinDrawL) {
+          if (obsWinDrawL.getAttribute("src") !== state.fighters.left.photo) obsWinDrawL.src = state.fighters.left.photo;
+          obsWinDrawL.alt = state.fighters.left.name;
+          obsWinDrawL.classList.toggle("mirrored", !!state.flipLeft);
+        }
+        if (obsWinDrawR) {
+          if (obsWinDrawR.getAttribute("src") !== state.fighters.right.photo) obsWinDrawR.src = state.fighters.right.photo;
+          obsWinDrawR.alt = state.fighters.right.name;
+          obsWinDrawR.classList.toggle("mirrored", !!state.flipRight);
+        }
+        if (obsWinCorner) obsWinCorner.classList.add("hidden");
+        if (obsWinNick) obsWinNick.classList.add("hidden");
         setTxt("obsWinnerKicker", "Resultado Oficial");
         setTxt("obsWinnerName", "Empate");
         setTxt("obsWinnerMethod", state.winner.method);
       } else {
-        const wFighter = state.fighters[state.winner.side] || state.fighters.left;
+        const wSide = state.winner.side === "right" ? "right" : "left";
+        const wFighter = state.fighters[wSide] || state.fighters.left;
+        const wCornerTxt = wSide === "left" ? leftCornerTxt : rightCornerTxt;
+        const wFlip = wSide === "left" ? state.flipLeft : state.flipRight;
+
+        if (obsWinSingle) obsWinSingle.classList.remove("hidden");
+        if (obsWinDraw) obsWinDraw.classList.add("hidden");
+        if (obsWinImg) {
+          if (obsWinImg.getAttribute("src") !== wFighter.photo) obsWinImg.src = wFighter.photo;
+          obsWinImg.alt = wFighter.name;
+          obsWinImg.classList.toggle("left-offset", wSide === "left");
+          obsWinImg.classList.toggle("right-offset", wSide === "right");
+          obsWinImg.classList.toggle("mirrored", !!wFlip);
+        }
+        if (obsWinCorner) {
+          obsWinCorner.classList.remove("hidden");
+          obsWinCorner.textContent = wCornerTxt;
+        }
+        if (obsWinNick) {
+          obsWinNick.classList.toggle("hidden", !wFighter.nick);
+          obsWinNick.textContent = wFighter.nick || "";
+        }
         setTxt("obsWinnerKicker", "Ganador Oficial");
         setTxt("obsWinnerName", wFighter.name);
         setTxt("obsWinnerMethod", `${state.winner.method} • ROUND ${state.round}`);
